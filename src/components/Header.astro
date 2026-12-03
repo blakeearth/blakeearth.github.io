@@ -16,11 +16,6 @@ const { targetParent } = Astro.props;
     <HeaderLink href="/library" target=`${targetParent ? '_blank' : ''}`
       >library</HeaderLink
     >
-    <HeaderLink
-      href="/links"
-      target=`${targetParent ? '_blank' : ''}`
-      class=`${targetParent ? 'hidden' : ''}`>links</HeaderLink
-    >
   </nav>
   <div class="mb-2">
     <a class="cursor-pointer" id="themeToggle" aria-label="Toggle theme">
