@@ -31,7 +31,6 @@
     --border: black;
     --sidebar-one: #a0c89e;
     --sidebar-two: #e8d074;
-    --subscribe: #e8a090;
 }
 
 html.dark {
@@ -41,7 +40,6 @@ html.dark {
     --border: #fff8ea;
     --sidebar-one: #1b1b1b;
     --sidebar-two: #1b1b1b;
-    --subscribe: #1b1b1b;
 }
 
 h1 {
