@@ -1,10 +1,10 @@
 ---
 import HighlightGrid from "../../../components/HighlightGrid.astro";
-import { getCollection } from "astro:content";
 import Layout from "../../../layouts/BlogPost.astro";
+import { getHighlights } from "../../../utils/highlights";
 
 export async function getStaticPaths({ paginate }) {
-  const highlights = await getCollection("highlights");
+  const highlights = await getHighlights();
 
   return paginate(highlights, {
     pageSize: 12,

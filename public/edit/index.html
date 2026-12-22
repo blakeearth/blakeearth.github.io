@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Edit blake.earth</title>
+    <script>
+      window.CMS_MANUAL_INIT = true;
+      // Away from the real site, practice on a copy kept in this browser
+      window.PRACTICE = location.hostname !== "blake.earth";
+      if (window.PRACTICE) {
+        const seed = document.createElement("link");
+        seed.rel = "cms-seed-url";
+        seed.href = "/seed/manifest.json";
+        document.head.append(seed);
+      }
+    </script>
+  </head>
+  <body>
+    <script
+      src="https://unpkg.com/@sveltia/cms@5.18.0/dist/sveltia-cms.js"
+      integrity="sha384-z0qYY7OT7YR2PYOi7wJ57LCCtaz+EI4DOC6DsQjF6zERgvu0FV35YvwhO/t1SPk/"
+      crossorigin="anonymous"
+    ></script>
+    <script src="./config.js"></script>
+  </body>
+</html>

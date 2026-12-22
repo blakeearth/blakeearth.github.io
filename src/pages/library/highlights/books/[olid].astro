@@ -1,28 +1,22 @@
 ---
 import { getCollection } from "astro:content";
 import HighlightGrid from "../../../../components/HighlightGrid.astro";
+import { getHighlights } from "../../../../utils/highlights";
 import Layout from "../../../../layouts/BlogPost.astro";
 
 export async function getStaticPaths() {
-  const highlights = await getCollection("highlights");
+  const highlights = await getHighlights();
   const books = await getCollection("books");
 
-  const uniqueBookOLIDs = [
-    ...new Set(highlights.flatMap((highlight) => highlight.data.source)),
+  const booksWithHighlights = [
+    ...new Set(highlights.flatMap((highlight) => highlight.book ?? [])),
   ];
 
-  return uniqueBookOLIDs.map((olid) => ({
+  return booksWithHighlights.map((olid) => ({
     params: { olid },
     props: {
       book: books.find((b) => b.id === olid)?.data,
-      filteredHighlights: highlights
-        // apparently this is horrendous for perf, but because this is just during build time I think it's ok
-        .sort(
-          (a, b) =>
-            new Date(b.data.timestamp).getTime() -
-            new Date(a.data.timestamp).getTime(),
-        )
-        .filter((highlight) => highlight.data.source == olid),
+      filteredHighlights: highlights.filter((h) => h.book === olid),
     },
   }));
 }

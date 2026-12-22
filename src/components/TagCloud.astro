@@ -1,18 +1,8 @@
 ---
-import { getCollection } from "astro:content";
 import Tag from "./Tag.astro";
+import { getHighlights } from "../utils/highlights";
 
-interface Props {
-  highlights: {
-    text: string;
-    title: string;
-    OLID: string;
-    tags: string;
-    timestamp: string;
-  }[];
-}
-
-const highlights = await getCollection("highlights");
+const highlights = await getHighlights();
 
 interface TagCount {
   tag: string;
@@ -22,12 +12,7 @@ interface TagCount {
 const tagDictionary: Record<string, number> = {};
 
 highlights.forEach((highlight) => {
-  const tags = highlight.data.tags
-    .split(",")
-    .map((tag: string) => tag.trim())
-    .filter((tag) => tag.length);
-
-  tags.forEach((tag: string) => {
+  highlight.tags.forEach((tag: string) => {
     if (!tagDictionary[tag]) {
       tagDictionary[tag] = 0;
     }

@@ -13,6 +13,8 @@ const { date, className } = Astro.props;
       year: "numeric",
       month: "short",
       day: "numeric",
+      // Dates are stored without a time, so read them the same way everywhere
+      timeZone: "UTC",
     })
   }
 </time>

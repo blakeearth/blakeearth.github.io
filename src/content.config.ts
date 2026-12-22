@@ -1,10 +1,26 @@
 import { file, glob } from 'astro/loaders';
-import highlightData from '../src/data/highlights/highlights.json';
-import updateData from '../src/data/site_updates/site-updates.json';
-import lyricData from '../src/data/lyric_statuses/lyric-statuses.json';
 import buttonData from '../src/data/buttons/buttons.json';
 import webgardenData from '../src/data/webgardens/webgardens.json';
 import { defineCollection, z } from 'astro:content';
+
+/** One JSON file per entry; the file name is the ID, with its capitals kept */
+const entries = (name: string) =>
+	glob({
+		base: `./src/content/${name}`,
+		pattern: '*.json',
+		generateId: ({ entry }) => entry.replace(/\.json$/, ''),
+	});
+
+// The editor may save an empty field as "" or null
+const optionalText = z.string().nullish().transform((value) => value || undefined);
+// The editor saves local times without a zone; reading them as UTC keeps the day
+const date = z.string().transform((value, ctx) => {
+	const parsed = new Date(value.includes('T') && !value.endsWith('Z') ? `${value}Z` : value);
+	if (Number.isNaN(parsed.getTime())) ctx.addIssue({ code: 'custom', message: `Not a date: ${value}` });
+	return parsed;
+});
+const optionalDate = z.preprocess((value) => value || undefined, date.optional());
+const tags = z.array(z.string()).nullish().transform((value) => (value ?? []).filter(Boolean));
 
 const cards = defineCollection({
 	loader: glob({ base: './src/content/cards', pattern: '**/*.{md,mdx}' }),
@@ -17,42 +33,48 @@ const cards = defineCollection({
 });
 
 const lyricStatuses = defineCollection({
-	loader: () => {
-		const response = lyricData.lyric_statuses;
-		return response.map((l, index) => { return { ...l, id: index.toString() } });
-	}, 
+	loader: entries('lyrics'),
 	schema: z.object({
-		emoji: z.string(),
+		emoji: optionalText,
 		text: z.string(),
-		date: z.coerce.date().nullable().optional(),
+		date: optionalDate,
 		attribution: z.string(),
 	})
 });
 
 const siteUpdates = defineCollection({
-	loader: () => {
-		const response = updateData.site_updates;
-		return response.map((u, index) => { return { ...u, id: index.toString() } });
-	},
+	loader: entries('updates'),
 	schema: z.object({
 		text: z.string(),
-		date: z.coerce.date().nullable().optional(),
+		date: optionalDate,
 	})
 });
 
+// From books
 const highlights = defineCollection({
-	loader: () => {
-		const response = highlightData.highlights;
-		return response.map((h, index) => { return { ...h, tags: h.tag.toString(), id: index.toString() } });
-	},
+	loader: entries('highlights'),
 	schema: z.object({
 		text: z.string(),
-		source: z.string(),
-		tags: z.string(),
-		timestamp: z.string(),
+		book: z.string(),
+		tags,
+		date,
 	})
 });
 
+// From websites, blog posts and anywhere else that isn't a book
+const quotes = defineCollection({
+	loader: entries('quotes'),
+	schema: z.object({
+		text: z.string(),
+		title: optionalText,
+		url: optionalText,
+		author: optionalText,
+		tags,
+		date,
+	})
+});
+
+// Written by src/utils/process-book-details.ts from src/content/books
 const books = defineCollection({
 	loader: file("src/data/books.json"),
 	schema: z.object({
@@ -97,4 +119,4 @@ const webgardens = defineCollection({
 	})
 });
 
-export const collections = { cards, lyricStatuses, siteUpdates, highlights, books, buttons, webgardens };
+export const collections = { cards, lyricStatuses, siteUpdates, highlights, quotes, books, buttons, webgardens };

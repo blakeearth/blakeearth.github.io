@@ -2,9 +2,12 @@
 import "../styles/global.css";
 import { getCollection } from "astro:content";
 import ThemeInit from "../components/ThemeInit.astro";
+import { newestFirst } from "../utils/highlights";
 import Status from "../components/Status.astro";
 
-const siteUpdates = await getCollection("siteUpdates");
+const siteUpdates = (await getCollection("siteUpdates"))
+  .map(({ id, data }) => ({ id, ...data }))
+  .sort(newestFirst);
 ---
 
 <html lang="en">
@@ -18,11 +21,11 @@ const siteUpdates = await getCollection("siteUpdates");
     <main class="p-4" tabindex="0" aria-label="Site Updates">
       <h1 class="sr-only">Site Updates</h1>
       <ul>
-        {siteUpdates.reverse().map((update) => (
+        {siteUpdates.map((update) => (
           <Status
-            date={update.data.date ? update.data.date.toLocaleDateString() : ""}
+            date={update.date}
           >
-            {update.data.text}
+            {update.text}
           </Status>
         ))}
       </ul>

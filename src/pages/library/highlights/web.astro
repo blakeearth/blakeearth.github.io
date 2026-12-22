@@ -1,0 +1,17 @@
+---
+import HighlightGrid from "../../../components/HighlightGrid.astro";
+import Layout from "../../../layouts/BlogPost.astro";
+import { getHighlights } from "../../../utils/highlights";
+
+const highlights = (await getHighlights()).filter((h) => !h.book);
+---
+
+<Layout title="Highlights from the web">
+  {
+    highlights.length > 0 ? (
+      <HighlightGrid highlights={highlights} />
+    ) : (
+      <p>Nothing here yet.</p>
+    )
+  }
+</Layout>

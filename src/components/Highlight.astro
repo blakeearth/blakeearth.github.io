@@ -1,34 +1,35 @@
 ---
-import { getCollection } from "astro:content";
 import Quote from "./Quote.astro";
+import { getHighlights, type Highlight } from "../utils/highlights";
+
+interface Props {
+  /** Pass the highlight itself, or find it by ID or by some of its text */
+  highlight?: Highlight;
+  highlightId?: string;
+  searchText?: string;
+}
 
 const { highlightId, searchText } = Astro.props;
 
-const books = await getCollection("books");
-const highlights = await getCollection("highlights");
+const highlight =
+  Astro.props.highlight ??
+  (await getHighlights()).find((h) =>
+    searchText ? h.text.includes(searchText) : h.id === highlightId,
+  );
 
-const highlightItem = searchText
-  ? highlights.find((h: any) => h.data.text.includes(searchText))
-  : highlights.find((h: { id: any }) => h.id === highlightId);
-const highlight = highlightItem!.data;
-
-const bookItem = books.find((b: { id: any }) => b.id === highlight.source);
-const book = bookItem!.data;
-
-const tags = highlight.tags
-  .split(",")
-  .filter((tag: string) => tag.length > 0)
-  .map((tag: string) => tag.trim());
+if (!highlight) {
+  throw new Error(`No highlight found for "${searchText ?? highlightId}"`);
+}
 ---
 
 <Quote
   text={highlight.text}
-  author={book.author}
-  sourceTitle={book.title}
-  sourceUrl={`/library/highlights/books/${highlight.source}`}
-  date={highlight.timestamp}
-  tags={tags}
-  coverImageUrl={book?.coverImage?.medium}
-  coverImageAlt={`Cover of ${book.title}`}
-  coverImageLinkUrl={`/library/highlights/books/${highlight.source}`}
+  author={highlight.author}
+  sourceTitle={highlight.sourceTitle}
+  sourceUrl={highlight.sourceUrl}
+  date={highlight.date}
+  tags={highlight.tags}
+  coverImageUrl={highlight.cover ?? undefined}
+  coverImageAlt={`Cover of ${highlight.sourceTitle}`}
+  coverImageLinkUrl={highlight.sourceUrl}
 />

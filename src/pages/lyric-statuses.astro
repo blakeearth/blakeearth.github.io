@@ -2,9 +2,12 @@
 import "../styles/global.css";
 import { getCollection } from "astro:content";
 import ThemeInit from "../components/ThemeInit.astro";
+import { newestFirst } from "../utils/highlights";
 import Status from "../components/Status.astro";
 
-const lyricStatuses = await getCollection("lyricStatuses");
+const lyricStatuses = (await getCollection("lyricStatuses"))
+  .map(({ id, data }) => ({ id, ...data }))
+  .sort(newestFirst);
 ---
 
 <html lang="en">
@@ -19,13 +22,13 @@ const lyricStatuses = await getCollection("lyricStatuses");
       <h1 class="sr-only">Lyric Status</h1>
       <ul class="lyrics flex flex-col gap-2">
         {
-              lyricStatuses.reverse().map((lyric) => (
+              lyricStatuses.map((lyric) => (
                 <Status
-                  emoji={lyric.data.emoji}
-                  date={lyric.data.date ? lyric.data.date.toLocaleDateString() : ""}
-                  attribution={lyric.data.attribution}
+                  emoji={lyric.emoji}
+                  date={lyric.date}
+                  attribution={lyric.attribution}
                 >
-                  <span class="font-size-sm">{lyric.data.text}</span>
+                  <span class="font-size-sm">{lyric.text}</span>
                 </Status>
               ))
             }

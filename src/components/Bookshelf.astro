@@ -4,9 +4,9 @@ import BookCover from "../components/BookCover.astro";
 
 interface Highlight {
   text: string;
-  source: string;
-  tags: string;
-  timestamp: string;
+  book: string;
+  tags: string[];
+  date: Date;
 }
 
 interface Book {
@@ -30,7 +30,7 @@ const allHighlights = await getCollection("highlights");
 
 const highlightsByBook: HighlightsByBook = {};
 allHighlights.forEach((highlight) => {
-  const olid = highlight.data.source;
+  const olid = highlight.data.book;
   if (!highlightsByBook[olid]) {
     highlightsByBook[olid] = [];
   }
@@ -44,12 +44,12 @@ const books: Book[] = [];
 Object.entries(highlightsByBook).forEach(([olid, bookHighlights]) => {
   // Sort highlights by timestamp (newest first)
   const sortedHighlights = [...bookHighlights].sort(
-    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+    (a, b) => b.date.getTime() - a.date.getTime()
   );
 
   const mostRecentHighlight = sortedHighlights[0];
-  const mostRecentDate = new Date(mostRecentHighlight.timestamp);
-  const yearRead = mostRecentDate.getFullYear();
+  const mostRecentDate = mostRecentHighlight.date;
+  const yearRead = mostRecentDate.getUTCFullYear();
 
   // Store the most recent date for this OLID
   recentHighlightDates[olid] = mostRecentDate;
@@ -104,7 +104,7 @@ function getRecentHighlightDate(olid: string): Date | null {
           {booksByYear[year].map((book) => (
             <BookCover
               olid={book.olid}
-              readDate={"Last highlighted " + getRecentHighlightDate(book.olid)}
+              readDate={getRecentHighlightDate(book.olid)}
             />
           ))}
         </div>

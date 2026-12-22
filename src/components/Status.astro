@@ -3,7 +3,7 @@ import FormattedDate from "./FormattedDate.astro";
 
 interface Props {
   emoji?: string;
-  date?: string;
+  date?: Date;
   attribution?: string;
 }
 
@@ -31,7 +31,7 @@ const { emoji, date, attribution } = Astro.props;
 <li>
   <div class="flex">
     <span class="text-sm">
-    {date && <FormattedDate date={new Date(date)} className="text-sm" />}
+    {date && <FormattedDate date={date} className="text-sm" />}
     {attribution}
     </span>
   </div>

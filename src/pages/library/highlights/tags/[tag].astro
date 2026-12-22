@@ -1,42 +1,15 @@
 ---
-import { getCollection } from "astro:content";
 import HighlightGrid from "../../../../components/HighlightGrid.astro";
 import Layout from "../../../../layouts/BlogPost.astro";
-import { string } from "astro:schema";
+import { getHighlights } from "../../../../utils/highlights";
 
 export async function getStaticPaths() {
-  const highlights = await getCollection("highlights");
+  const highlights = await getHighlights();
+  const tags = [...new Set(highlights.flatMap((highlight) => highlight.tags))];
 
-  // Split tags and get unique values
-  const uniqueTags = [
-    ...new Set(
-      highlights.flatMap((highlight) =>
-        highlight.data.tags
-          .split(",")
-          .filter((tag: string) => tag.length > 0)
-          .map((tag: string) => tag.trim())
-      )
-    ),
-  ];
-
-  return uniqueTags.map((tag) => ({
+  return tags.map((tag) => ({
     params: { tag },
-    props: {
-      filteredHighlights: highlights
-        // apparently this is horrendous for perf, but because this is just during build time I think it's ok
-        .sort(
-          (a, b) =>
-            new Date(b.data.timestamp).getTime() -
-            new Date(a.data.timestamp).getTime()
-        )
-        .filter((highlight) =>
-          highlight.data.tags
-            .split(",")
-            .filter((tag: string) => tag.length > 0)
-            .map((t: string) => t.trim())
-            .includes(tag)
-        ),
-    },
+    props: { filteredHighlights: highlights.filter((h) => h.tags.includes(tag)) },
   }));
 }
 

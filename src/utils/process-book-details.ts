@@ -1,22 +1,51 @@
-import { writeFile, mkdir } from 'fs/promises';
+import { readdir, readFile, writeFile, mkdir } from 'fs/promises';
 import fetch from 'node-fetch';
 import path from 'path';
 import cliProgress from 'cli-progress';
-import highlights from '../data/highlights/highlights.json';
-import books from '../data/books/books.json';
+
+interface BookEntry {
+    title: string;
+    olid?: string;
+    author?: string;
+    rating?: string;
+    blurb?: string;
+}
+
+/** Reads every entry in a folder of src/content, keyed by file name */
+async function readEntries(name: string): Promise<[string, any][]> {
+    const dir = `src/content/${name}`;
+    const files = (await readdir(dir)).filter((file) => file.endsWith('.json'));
+    return Promise.all(
+        files.map(async (file): Promise<[string, any]> => [
+            file.replace(/\.json$/, ''),
+            JSON.parse(await readFile(`${dir}/${file}`, 'utf8')),
+        ])
+    );
+}
 
 // Parse command line arguments
 const args = process.argv.slice(2);
 const isDevMode = args.includes('--dev');
 
+const emptyDetails = {
+    title: 'Unknown Title',
+    subtitle: '',
+    author: 'Unknown Author',
+    coverImage: { small: null, medium: null, large: null },
+    publishDate: null,
+    publishers: [],
+    subjects: [],
+    pageCount: null,
+    url: null
+};
+
 async function processBookDetails() {
     console.log(`Running in ${isDevMode ? 'development' : 'production'} mode`);
 
-    // Collect unique OLIDs
-    const uniqueOLIDs = [...new Set(Object.values(highlights.highlights).map(h => h.source))];
-    const findFirstHighlightByOLID = (highlights: any, targetOLID: string) => {
-        return Object.values(highlights).find(highlight => highlight.source === targetOLID);
-    };
+    // Only books that have highlights are shown on the site
+    const books: Record<string, BookEntry> = Object.fromEntries(await readEntries('books'));
+    const highlights = await readEntries('highlights');
+    const bookIds = [...new Set(highlights.map(([, h]) => h.book as string))];
 
     // Create a new progress bar instance
     const progressBar = new cliProgress.SingleBar(
@@ -25,21 +54,24 @@ async function processBookDetails() {
     );
 
     // Start the progress bar
-    progressBar.start(uniqueOLIDs.length, 0);
+    progressBar.start(bookIds.length, 0);
 
     // Fetch details for each unique OLID
-    const bookDetailsMap = {};
+    const bookDetailsMap: Record<string, object> = {};
 
-    for (const olid of uniqueOLIDs) {
+    for (const id of bookIds) {
         try {
-            const book = books.books.find(b => b.olid === olid);
-            const bookDetails = {
-                ...await fetchBookDetails(olid, { title: book?.title }),
-                ...book
-            };
-            bookDetailsMap[olid] = bookDetails;
+            // Leave out empty fields so they don't replace what OpenLibrary knows
+            const book = Object.fromEntries(
+                Object.entries(books[id] ?? {}).filter(([, value]) => value)
+            ) as unknown as BookEntry;
+            // A book added on a phone may not have its OLID yet
+            const details = book.olid
+                ? await fetchBookDetails(book.olid, { title: book.title, author: book.author })
+                : { ...emptyDetails };
+            bookDetailsMap[id] = { ...details, ...book };
         } catch (error) {
-            console.error(`Failed to fetch details for OLID ${olid}`, error);
+            console.error(`Failed to fetch details for book ${id}`, error);
         }
 
         // Increment the progress bar
@@ -142,17 +174,7 @@ export async function fetchBookDetails(olid: string, fallbackData?: any) {
         }
 
         // Completely fallback default if no fallback data
-        return {
-            title: 'Unknown Title',
-            subtitle: '',
-            author: 'Unknown Author',
-            coverImage: { small: null, medium: null, large: null },
-            publishDate: null,
-            publishers: [],
-            subjects: [],
-            pageCount: null,
-            url: null
-        };
+        return { ...emptyDetails };
     }
 }
 

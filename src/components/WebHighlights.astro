@@ -1,0 +1,23 @@
+---
+import HighlightGrid from "./HighlightGrid.astro";
+import { getHighlights } from "../utils/highlights";
+
+const SHOWN = 5;
+const highlights = (await getHighlights()).filter((h) => !h.book);
+---
+
+{
+  highlights.length > 0 && (
+    <section class="flex flex-col gap-2">
+      <h2>From the web</h2>
+      <HighlightGrid highlights={highlights.slice(0, SHOWN)} />
+      {highlights.length > SHOWN && (
+        <p>
+          <a href="/library/highlights/web">
+            See all {highlights.length} highlights from the web
+          </a>
+        </p>
+      )}
+    </section>
+  )
+}

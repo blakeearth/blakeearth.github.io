@@ -4,10 +4,10 @@ import FormattedDate from "./FormattedDate.astro";
 
 interface Props {
   text: string;
-  author: string;
-  sourceTitle: string;
-  sourceUrl: string;
-  date?: string;
+  author?: string;
+  sourceTitle?: string;
+  sourceUrl?: string;
+  date?: string | Date;
   dateLabel?: string;
   tags?: string[];
   coverImageUrl?: string;
@@ -27,6 +27,13 @@ const {
   coverImageAlt,
   coverImageLinkUrl,
 } = Astro.props;
+
+// A link without a title is shown by its site name
+const source =
+  sourceTitle ||
+  (sourceUrl && URL.canParse(sourceUrl)
+    ? new URL(sourceUrl).hostname.replace(/^www\./, "")
+    : sourceUrl);
 ---
 
 <blockquote class="flex flex-col w-full border-l-1 py-4 pl-4">
@@ -36,9 +43,17 @@ const {
       <div class="flex justify-start items-start">
         <div class="flex flex-col gap-2">
           <span class="text-sm">
-            —{author}, <cite
-              ><a href={sourceUrl}>{sourceTitle}</a></cite
-            >{date && <>. {dateLabel} <FormattedDate date={new Date(date)} /></>}
+            {(author || source) && "—"}{author}{author && source && ", "}{
+              source && (
+                <cite>{sourceUrl ? <a href={sourceUrl}>{source}</a> : source}</cite>
+              )
+            }{(author || source) && date && ". "}{
+              date && (
+                <>
+                  {dateLabel} <FormattedDate date={new Date(date)} />
+                </>
+              )
+            }
           </span>
           {tags.length > 0 && (
             <div class="flex gap-2 flex-wrap">
