@@ -1,6 +1,5 @@
 ---
 import HeaderLink from "./HeaderLink.astro";
-import MotionToggle from "./MotionToggle.astro";
 import { SITE_TITLE } from "../consts";
 
 const { targetParent } = Astro.props;
@@ -19,7 +18,6 @@ const { targetParent } = Astro.props;
     >
   </nav>
   <div class="flex mb-2">
-    <MotionToggle />
     <button type="button" id="themeToggle" class="icon-button" aria-label="Dark theme" aria-pressed="false">
       <span id="themeIcon" aria-hidden="true">☼</span>
     </button>

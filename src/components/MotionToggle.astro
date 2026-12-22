@@ -1,9 +1,10 @@
 ---
 // Pauses the moving banner pattern (WCAG 2.2.2). Starts paused for visitors
 // whose system asks for reduced motion, and remembers their choice.
+// Sits in the corner of the nearest positioned ancestor.
 ---
 
-<button type="button" id="motionToggle" class="icon-button" aria-label="Pause animation">
+<button type="button" id="motionToggle" class="icon-button motion-toggle" aria-label="Pause animation">
   <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
     <path class="icon-pause" d="M3 2h4v12H3zM9 2h4v12H9z"></path>
     <path class="icon-play" d="M3 1.5v13l11-6.5z"></path>
@@ -11,6 +12,31 @@
 </button>
 
 <style>
+  /* The banner stays light in both themes, so these colors do too */
+  .motion-toggle {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    z-index: 20;
+    color: #363636;
+    background: #fff8ea;
+    border: 0.2vh solid black;
+  }
+
+  /* Leaves room for long titles on narrow screens */
+  @media (max-width: 480px) {
+    .motion-toggle {
+      right: 0.25rem;
+      bottom: 0.25rem;
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+
+  .motion-toggle:focus-visible {
+    outline-color: #156e3d;
+  }
+
   .icon-play,
   button[data-paused] .icon-pause {
     display: none;
