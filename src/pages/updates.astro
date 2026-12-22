@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import { getCollection } from "astro:content";
+import ThemeInit from "../components/ThemeInit.astro";
 import Status from "../components/Status.astro";
 
 const siteUpdates = await getCollection("siteUpdates");
@@ -8,14 +9,14 @@ const siteUpdates = await getCollection("siteUpdates");
 
 <html lang="en">
   <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Site Updates | blake.earth</title>
-    <script is:inline>
-        const saved = localStorage.getItem('theme');
-        if (saved === 'dark') document.documentElement.classList.add('dark');
-    </script>
+    <ThemeInit />
   </head>
-  <body style="background:transparent;">
-    <main class="p-4">
+  <body class="sidebar-page">
+    <main class="p-4" tabindex="0" aria-label="Site Updates">
+      <h1 class="sr-only">Site Updates</h1>
       <ul>
         {siteUpdates.reverse().map((update) => (
           <Status

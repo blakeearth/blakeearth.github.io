@@ -11,6 +11,7 @@ const { emoji, href, className = "" } = Astro.props;
 <a
   href={href}
   class={`
+    tag
     inline-flex 
     items-center 
     gap-1 
@@ -21,6 +22,6 @@ const { emoji, href, className = "" } = Astro.props;
     ${className}
   `}
 >
-  <span class="text-s pb-1">{emoji}</span>
+  <span class="text-s pb-1" aria-hidden="true">{emoji}</span>
   <span class="text-xs mb-px"><slot /></span>
 </a>

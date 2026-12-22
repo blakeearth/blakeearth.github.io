@@ -49,12 +49,13 @@ const headerId = `header-${Math.random().toString(36).substr(2, 9)}`;
     <object
       data={`/${selectedPattern}`}
       type="image/svg+xml"
-      aria-label={title}
+      aria-hidden="true"
+      tabindex="-1"
       class="pattern-svg"
     >
-      <img src={`/${selectedPattern}`} alt={title} />
+      <img src={`/${selectedPattern}`} alt="" />
     </object>
-    <div class="header-title">{title}</div>
+    <h1 class="header-title">{title}</h1>
   </div>
 )}
 
@@ -78,6 +79,7 @@ const headerId = `header-${Math.random().toString(36).substr(2, 9)}`;
     left: 50%;
     transform: translate(-50%, -50%);
     font-family: 'Abril Fatface', Georgia, serif;
+    font-weight: normal;
     color: #363636;
     text-align: center;
     margin: 0;

@@ -29,11 +29,16 @@ export async function getStaticPaths() {
 
 
 const { filteredHighlights, book } = Astro.props;
+// Ratings are stored as "★★★★⯨", which screen readers can't read as a number
+const stars = [...(book?.rating ?? "")].reduce(
+  (total, char) => total + (char === "★" ? 1 : char === "⯨" ? 0.5 : 0),
+  0,
+);
 ---
 
 <Layout title=`Highlights`>
   <div>
-    <h3><span class="italic">{book?.title}</span></h3>
+    <h2><span class="italic">{book?.title}</span></h2>
     <span>By {book?.author}</span>
   </div>
   {
@@ -41,14 +46,14 @@ const { filteredHighlights, book } = Astro.props;
       <div class="border my-6 p-4 flex flex-col gap-2">
         {book.blurb && (
           <div>
-            <h4>Blurb</h4>
+            <h3>Blurb</h3>
             <span>{book?.blurb}</span>
           </div>
         )}
         {book.rating && (
           <div>
-            <h4>Rating</h4>
-            <span>{book?.rating}</span>
+            <h3>Rating</h3>
+            <span role="img" aria-label={`${stars} out of 5 stars`}>{book?.rating}</span>
           </div>
         )}
       </div>

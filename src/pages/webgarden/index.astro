@@ -1,5 +1,6 @@
 ---
 import "../../styles/global.css";
+import MotionToggle from "../../components/MotionToggle.astro";
 import AnimatedHeader from "../../components/AnimatedHeader.astro";
 
 // Randomly select pattern on each visit (at build time this will be random)
@@ -50,8 +51,10 @@ const randomPattern = patterns[Math.floor(Math.random() * patterns.length)];
     }
 
     nav {
-      padding: 0.25rem 0.5rem;
-      text-align: center;
+      padding: 0 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       background: var(--bg);
     }
 
@@ -62,7 +65,7 @@ const randomPattern = patterns[Math.floor(Math.random() * patterns.length)];
   </style>
 </head>
 <body>
-  <div class="container">
+  <main class="container">
     <a href="https://blake.earth" class="header-link" target="_blank">
       <AnimatedHeader
         title={"blake\nearth"}
@@ -72,12 +75,13 @@ const randomPattern = patterns[Math.floor(Math.random() * patterns.length)];
       />
     </a>
 
-    <nav>
+    <nav aria-label="blake.earth">
       <a href="https://blake.earth" target="_blank">home</a>
       <a href="https://blake.earth/cards" target="_blank">cards</a>
       <a href="https://blake.earth/library" target="_blank">library</a>
+      <MotionToggle />
     </nav>
-  </div>
+  </main>
 
   <script>
     // Select a random pattern on each page load

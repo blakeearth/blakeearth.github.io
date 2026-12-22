@@ -1,0 +1,54 @@
+---
+// Pauses the moving banner pattern (WCAG 2.2.2). Starts paused for visitors
+// whose system asks for reduced motion, and remembers their choice.
+---
+
+<button type="button" id="motionToggle" class="icon-button" aria-label="Pause animation">
+  <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+    <path class="icon-pause" d="M3 2h4v12H3zM9 2h4v12H9z"></path>
+    <path class="icon-play" d="M3 1.5v13l11-6.5z"></path>
+  </svg>
+</button>
+
+<style>
+  .icon-play,
+  button[data-paused] .icon-pause {
+    display: none;
+  }
+  button[data-paused] .icon-play {
+    display: inline;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const button = document.getElementById("motionToggle");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+    function isPaused() {
+      const saved = localStorage.getItem("motion");
+      return saved ? saved === "paused" : reduced.matches;
+    }
+
+    function applyMotion() {
+      const paused = isPaused();
+      button.toggleAttribute("data-paused", paused);
+      button.setAttribute("aria-label", paused ? "Play animation" : "Pause animation");
+      document.querySelectorAll("object.pattern-svg").forEach((object) => {
+        const svg = object.contentDocument?.documentElement;
+        svg?.classList.toggle("paused", paused);
+        svg?.classList.toggle("playing", !paused);
+      });
+    }
+
+    button.addEventListener("click", () => {
+      localStorage.setItem("motion", isPaused() ? "playing" : "paused");
+      applyMotion();
+    });
+    reduced.addEventListener("change", applyMotion);
+    // "load" doesn't bubble, so listen in the capture phase for the pattern
+    document.addEventListener("load", applyMotion, true);
+    window.addEventListener("load", applyMotion);
+    applyMotion();
+  })();
+</script>

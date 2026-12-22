@@ -7,7 +7,7 @@ interface Props {
 const { date, className } = Astro.props;
 ---
 
-<time datetime={date.toLocaleDateString()} class={className}>
+<time datetime={date.toISOString().slice(0, 10)} class={className}>
   {
     date.toLocaleDateString("en-us", {
       year: "numeric",

@@ -1,0 +1,21 @@
+---
+// Runs in <head> so the right theme is set before anything is painted.
+// Follows the visitor's system setting until they choose for themselves.
+---
+
+<script is:inline>
+  (function () {
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    function applyTheme() {
+      const saved = localStorage.getItem("theme");
+      const dark = saved ? saved === "dark" : system.matches;
+      document.documentElement.classList.toggle("dark", dark);
+    }
+    applyTheme();
+    // Lets the sidebar pages show the panel color behind them, only when embedded
+    document.documentElement.classList.toggle("framed", window.self !== window.top);
+    system.addEventListener("change", applyTheme);
+    // Fires in the sidebar iframes when the theme is changed on the main page
+    window.addEventListener("storage", applyTheme);
+  })();
+</script>

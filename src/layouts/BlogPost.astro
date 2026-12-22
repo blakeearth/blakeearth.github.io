@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 
+import ThemeInit from "../components/ThemeInit.astro";
 import BaseHead from "../components/BaseHead.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -13,6 +14,7 @@ const { title, description, pubDate, overflowHidden, targetParent } =
 
 <html lang="en" class=`${overflowHidden ? 'overflow-hidden' : ''}`>
   <head>
+    <ThemeInit />
     <BaseHead title={title + " | blake.earth"} description={description} />
 
     <style>
@@ -23,10 +25,11 @@ const { title, description, pubDate, overflowHidden, targetParent } =
   </head>
 
   <body>
+    <a href="#main" class="skip-link">Skip to content</a>
     <div class="container">
       <Header targetParent={targetParent} />
       <div class="layout">
-        <main class="glass-panel flex flex-col gap-2">
+        <main id="main" tabindex="-1" class="glass-panel flex flex-col gap-2">
           <AnimatedHeader title={title} />
           {description && <span class="italic">{description}</span>}
           {pubDate && <FormattedDate date={pubDate} />}
@@ -34,13 +37,13 @@ const { title, description, pubDate, overflowHidden, targetParent } =
         </main>
 
         <div class="next">
-          <aside class="sidebar glass-panel sidebar-one">
-            <h2>Lyric Status</h2>
+          <aside class="sidebar glass-panel sidebar-one" aria-labelledby="lyric-heading">
+            <h2 id="lyric-heading">Lyric Status</h2>
             <iframe src="/lyric-statuses" title="Lyric Status" style="width:100%;height:12rem;border:0;" loading="lazy"></iframe>
           </aside>
 
-          <aside class="glass-panel sidebar sidebar-two">
-            <h2>Updates</h2>
+          <aside class="glass-panel sidebar sidebar-two" aria-labelledby="updates-heading">
+            <h2 id="updates-heading">Updates</h2>
             <iframe src="/updates" title="Site Updates" style="width:100%;height:12rem;border:0;" loading="lazy"></iframe>
           </aside>
         </div>

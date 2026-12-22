@@ -54,11 +54,10 @@ const {
     </div>
     {
       coverImageUrl && (
-        <a href={coverImageLinkUrl || sourceUrl}>
+        <a href={coverImageLinkUrl || sourceUrl} class="hidden md:block shrink-0">
           <img
             src={coverImageUrl}
             alt={coverImageAlt}
-            class="hidden md:block"
           />
         </a>
       )

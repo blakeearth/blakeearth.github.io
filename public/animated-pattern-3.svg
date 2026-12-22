@@ -35,6 +35,16 @@
       .inner-circle {
         animation: pulse 3s ease-in-out infinite;
       }
+    
+      svg.paused * {
+        animation-play-state: paused !important;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        svg:not(.playing) * {
+          animation-play-state: paused !important;
+        }
+      }
     </style>
 
     <!-- Define the circle and triangle pattern -->

@@ -1,12 +1,13 @@
 ---
 import HeaderLink from "./HeaderLink.astro";
+import MotionToggle from "./MotionToggle.astro";
 import { SITE_TITLE } from "../consts";
 
 const { targetParent } = Astro.props;
 ---
 
 <header class="flex justify-between items-center md:items-end">
-  <nav class="flex flex-wrap items-end gap-2 mb-2">
+  <nav aria-label="Main" class="flex flex-wrap items-end gap-2 mb-2">
     <HeaderLink href="/" target=`${targetParent ? '_blank' : ''}`
       >{SITE_TITLE}</HeaderLink
     >
@@ -17,10 +18,11 @@ const { targetParent } = Astro.props;
       >library</HeaderLink
     >
   </nav>
-  <div class="mb-2">
-    <a class="cursor-pointer" id="themeToggle" aria-label="Toggle theme">
-      <span id="themeIcon">☼</span>
-    </a>
+  <div class="flex mb-2">
+    <MotionToggle />
+    <button type="button" id="themeToggle" class="icon-button" aria-label="Dark theme" aria-pressed="false">
+      <span id="themeIcon" aria-hidden="true">☼</span>
+    </button>
   </div>
 </header>
 
@@ -30,29 +32,20 @@ const { targetParent } = Astro.props;
     const toggle = document.getElementById("themeToggle");
     const icon = document.getElementById("themeIcon");
 
-    function applyTheme(theme) {
-      if (theme === "dark") {
-        root.classList.add("dark");
-        icon.textContent = "☽";
-      } else {
-        root.classList.remove("dark");
-        icon.textContent = "☼";
-      }
-    }
-
-    const saved = localStorage.getItem("theme");
-    if (saved) {
-      applyTheme(saved);
-    }
-
-    toggle.addEventListener("click", function (e) {
-      e.preventDefault();
+    function showTheme() {
       const isDark = root.classList.contains("dark");
-      const next = isDark ? "light" : "dark";
-      applyTheme(next);
-      localStorage.setItem("theme", next);
-      // Reload so same-origin iframes reload and can pick up the new theme
-      location.reload();
+      toggle.setAttribute("aria-pressed", String(isDark));
+      icon.textContent = isDark ? "☽" : "☼";
+    }
+
+    // ThemeInit sets the class; keep the button in step with it
+    new MutationObserver(showTheme).observe(root, { attributeFilter: ["class"] });
+    showTheme();
+
+    toggle.addEventListener("click", function () {
+      const isDark = root.classList.toggle("dark");
+      // The sidebar iframes hear this through their "storage" event
+      localStorage.setItem("theme", isDark ? "dark" : "light");
     });
   })();
 </script>

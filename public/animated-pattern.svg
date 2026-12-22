@@ -22,6 +22,16 @@
         text-anchor: middle;
         dominant-baseline: middle;
       }
+    
+      svg.paused * {
+        animation-play-state: paused !important;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        svg:not(.playing) * {
+          animation-play-state: paused !important;
+        }
+      }
     </style>
 
     <!-- Define the semicircle pattern -->
