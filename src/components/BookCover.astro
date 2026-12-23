@@ -1,33 +1,40 @@
 ---
-import { getCollection } from "astro:content";
-import FormattedDate from "./FormattedDate.astro";
+import { getEntry } from "astro:content";
 
-const { olid, readDate } = Astro.props;
+interface Props {
+  olid: string;
+  /** Date of the newest highlight from this book */
+  latest: Date;
+  count: number;
+}
 
-const books = await getCollection("books");
-const bookItem = books.find((b: { id: any }) => b.id === olid);
-const book = bookItem!.data;
+const { olid, latest, count } = Astro.props;
+
+const { title, author, coverImage } = (await getEntry("books", olid))!.data;
+
+const month = latest.toLocaleDateString("en-us", {
+  year: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
 ---
 
 <figure class="flex flex-col items-center text-center text-xs gap-2 m-0">
-  {
-    book?.coverImage?.medium && (
-      <a href={`/library/highlights/books/${olid}`}>
+  <a href={`/library/highlights/books/${olid}`}>
+    {
+      coverImage?.medium ? (
         <img
           style="margin-bottom: 0;"
-          src={book.coverImage.medium}
-          alt={`Cover of ${book.title} by ${book.author}`}
+          src={coverImage.medium}
+          alt={`Cover of ${title} by ${author}`}
         />
-      </a>
-    )
-  }
-  <figcaption>
-    {
-      readDate && (
-        <span class="text-xs">
-          Last highlighted <FormattedDate date={new Date(readDate)} />
-        </span>
+      ) : (
+        `${title} by ${author}`
       )
     }
+  </a>
+  <figcaption class="text-xs">
+    <time class="block" datetime={latest.toISOString().slice(0, 10)}>{month}</time>
+    {count} {count === 1 ? "highlight" : "highlights"}
   </figcaption>
 </figure>

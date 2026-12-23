@@ -1,114 +1,26 @@
 ---
-import { getCollection } from "astro:content";
-import BookCover from "../components/BookCover.astro";
+import BookCover from "./BookCover.astro";
+import { getHighlights } from "../utils/highlights";
 
-interface Highlight {
-  text: string;
-  book: string;
-  tags: string[];
-  date: Date;
-}
-
-interface Book {
-  olid: string;
-  yearRead: number;
-}
-
-interface HighlightsByBook {
-  [olid: string]: Highlight[];
-}
-
-interface BooksByYear {
-  [year: string]: Book[];
-}
-
-interface RecentHighlightDates {
-  [olid: string]: Date;
-}
-
-const allHighlights = await getCollection("highlights");
-
-const highlightsByBook: HighlightsByBook = {};
-allHighlights.forEach((highlight) => {
-  const olid = highlight.data.book;
-  if (!highlightsByBook[olid]) {
-    highlightsByBook[olid] = [];
-  }
-  highlightsByBook[olid].push(highlight.data);
-});
-
-const recentHighlightDates: RecentHighlightDates = {};
-
-// Extract books with the year they were read (based on most recent highlight)
-const books: Book[] = [];
-Object.entries(highlightsByBook).forEach(([olid, bookHighlights]) => {
-  // Sort highlights by timestamp (newest first)
-  const sortedHighlights = [...bookHighlights].sort(
-    (a, b) => b.date.getTime() - a.date.getTime()
-  );
-
-  const mostRecentHighlight = sortedHighlights[0];
-  const mostRecentDate = mostRecentHighlight.date;
-  const yearRead = mostRecentDate.getUTCFullYear();
-
-  // Store the most recent date for this OLID
-  recentHighlightDates[olid] = mostRecentDate;
-
-  books.push({
-    olid,
-    yearRead,
-  });
-});
-
-const booksByYear: BooksByYear = {};
-books.forEach((book) => {
-  const year = book.yearRead.toString();
-  if (!booksByYear[year]) {
-    booksByYear[year] = [];
-  }
-  booksByYear[year].push(book);
-});
-
-// Sort each year's book list by most recent highlight date
-Object.keys(booksByYear).forEach((year) => {
-  booksByYear[year].sort((a, b) => {
-    const dateA = recentHighlightDates[a.olid];
-    const dateB = recentHighlightDates[b.olid];
-    return dateB.getTime() - dateA.getTime();
-  });
-});
-
-const sortedYears = Object.keys(booksByYear).sort(
-  (a, b) => Number(b) - Number(a)
-);
-
-// Current year
-const currentYear = new Date().getFullYear();
-
-function getRecentHighlightDate(olid: string): Date | null {
-  return recentHighlightDates[olid] || null;
+// Highlights come newest first, so books land in order of their latest one
+const books = new Map<string, { latest: Date; count: number }>();
+for (const { book, date } of await getHighlights()) {
+  if (!book) continue;
+  const entry = books.get(book);
+  if (entry) entry.count++;
+  else books.set(book, { latest: date, count: 1 });
 }
 ---
 
-<div class="flex flex-col gap-2">
+<ul
+  role="list"
+  class="not-prose list-none! p-0! mt-6! grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6"
+>
   {
-    sortedYears.map((year) => (
-      <details open={parseInt(year) === currentYear}>
-        <summary class="mt-6">
-          <span class="text-xl">
-            {year} ({booksByYear[year].length} books)
-          </span>
-        </summary>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6">
-          {booksByYear[year].map((book) => (
-            <BookCover
-              olid={book.olid}
-              readDate={getRecentHighlightDate(book.olid)}
-            />
-          ))}
-        </div>
-      </details>
+    [...books].map(([olid, { latest, count }]) => (
+      <li class="list-none! p-0! m-0!">
+        <BookCover olid={olid} latest={latest} count={count} />
+      </li>
     ))
   }
-</div>
+</ul>
