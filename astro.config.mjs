@@ -23,7 +23,7 @@ export default defineConfig({
             ],
         }),
         mdx(),
-        sitemap(),
+        sitemap({ filter: (page) => !page.includes("/edit/") }),
     ],
 
     vite: {

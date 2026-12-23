@@ -1,0 +1,100 @@
+---
+// The iPhone shortcuts open this page with a passage after the #, and it opens
+// the right form in the editor, filled in. See docs/editing.md.
+import { getCollection } from "astro:content";
+
+const books = (await getCollection("books")).map(({ id, data }) => ({
+  id,
+  title: data.title,
+}));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Save to blake.earth</title>
+    <style is:inline>
+      body {
+        margin: 2rem;
+        font: 1.125rem/1.5 system-ui;
+        color: #363636;
+        background: #fdfaf3;
+      }
+      a {
+        color: #156e3d;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Save to blake.earth</h1>
+      <p id="message" role="status">Opening the editor…</p>
+      <p><a href="/edit/">Open the editor</a></p>
+    </main>
+    <script is:inline define:vars={{ books }}>
+      // "The Defining Decade: Why…" and "The Defining Decade" are the same book
+      const plain = (title) =>
+        title
+          .normalize("NFKD")
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}]+/gu, " ")
+          .trim();
+      const short = (title) => plain(title.split(":")[0]);
+
+      function findBook(title) {
+        const exact = books.filter((b) => plain(b.title) === plain(title));
+        const close = books.filter((b) => short(b.title) === short(title));
+        return exact[0] ?? (close.length === 1 ? close[0] : undefined);
+      }
+
+      // Books shares: “passage”, a blank line, Excerpt From, title, author, notice
+      function fromBooks(text) {
+        const match = text.match(/^([\s\S]*?)\s*\n\s*Excerpt From:?\s*\n([\s\S]*)$/);
+        if (!match) return;
+        const passage = match[1].trim().replace(/^“([\s\S]*)”$/, "$1");
+        const title = match[2].trim().split("\n")[0].trim();
+        return { text: passage, book: findBook(title)?.id };
+      }
+
+      function open() {
+        let shared = location.hash.slice(1);
+        try {
+          shared = decodeURIComponent(shared);
+        } catch {
+          // Not encoded, so use it as it is
+        }
+        shared = shared.replace(/\r\n?/g, "\n").trim();
+
+        let collection = "quotes";
+        let fields = { text: shared };
+        try {
+          const { text, title, url, author } = JSON.parse(shared);
+          if (text || url) fields = { text, title, url, author };
+        } catch {
+          const highlight = fromBooks(shared);
+          if (highlight) {
+            collection = "highlights";
+            fields = highlight;
+          }
+        }
+
+        const filled = Object.entries(fields).filter(([, value]) => value);
+        if (!filled.length) {
+          document.getElementById("message").textContent =
+            "No text arrived from the shortcut. Check that its Open URLs step ends with the variable from the step before it.";
+          return;
+        }
+        const query = filled
+          .map(([name, value]) => `${name}=${encodeURIComponent(value)}`)
+          .join("&");
+        location.replace(`/edit/#/collections/${collection}/new?${query}`);
+      }
+
+      open();
+      addEventListener("hashchange", open);
+    </script>
+  </body>
+</html>

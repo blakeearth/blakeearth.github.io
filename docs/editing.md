@@ -8,28 +8,48 @@ Each entry is one file in `src/content/`.
 - Anywhere else it's in practice mode: entries stay in that browser.
 - Cards marked as drafts stay off the site, but can be read in the public repo.
 
-## "Save to blake.earth" in the iPhone Share menu
+## Saving highlights from the iPhone Share menu
 
-In the Shortcuts app, make a new shortcut named **Save to blake.earth**. In its
-details, turn on **Show in Share Sheet** and accept **Safari web pages** only.
-Then add these actions, in order:
+There are two shortcuts, made in the Shortcuts app. Both end by opening
+`/edit/save/`, which fills in the right form in the editor.
+
+### Save web highlight (Safari)
+
+In the shortcut's details, turn on **Show in Share Sheet** and accept
+**Safari web pages** only. Then add two actions:
 
 1. **Run JavaScript on Web Page**, with this script:
 
    ```js
-   const q = new URLSearchParams();
-   q.set("text", String(window.getSelection()).trim());
-   q.set("title", document.title);
-   q.set("url", location.href);
    const author = document.querySelector('meta[name="author"]');
-   if (author) q.set("author", author.content);
-   completion("https://blake.earth/edit/#/collections/quotes/new?" +
-     q.toString().replace(/\+/g, "%20"));
+   completion(encodeURIComponent(JSON.stringify({
+     text: String(window.getSelection()).trim(),
+     title: document.title,
+     url: location.href,
+     author: author ? author.content : ""
+   })));
    ```
 
-2. **Open URLs**, with the JavaScript result.
+2. **Open URLs**. In its URL field, type `https://blake.earth/edit/save/#`, then
+   tap **JavaScript Result** in the bar above the keyboard. It should show as a
+   colored bubble right after the `#`, with no space.
 
 This needs **Allow Running Scripts**, in Settings under Apps > Shortcuts > Advanced.
 
 To use it: select a passage in Safari, tap the page's Share button (not the one
-in the text menu), then tap Save to blake.earth.
+in the text menu), then tap Save web highlight.
+
+### Save book highlight (Books)
+
+In the shortcut's details, turn on **Show in Share Sheet** and accept **Text**
+only. Then add two actions:
+
+1. **URL Encode**, with **Shortcut Input** as its text.
+2. **Open URLs**. In its URL field, type `https://blake.earth/edit/save/#`, then
+   tap **URL Encoded Text** in the bar above the keyboard.
+
+To use it: select a passage in Books, tap Share in the text menu, then tap Save
+book highlight. The book is picked for you if its title matches one on the site.
+If not, choose or add it in the form.
+
+Text shared from other apps opens as a web highlight.
