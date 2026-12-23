@@ -5,17 +5,15 @@ import { getHighlights } from "../utils/highlights";
 
 const highlights = await getHighlights();
 
-// Newest first, by when I finished a book or last highlighted it
+// Newest first, by when I read each book, or last highlighted it if that's not set
 const books = (await getCollection("books"))
   .map((book) => {
     const own = highlights.filter((h) => h.book === book.id);
-    const dates = [own[0]?.date, book.data.finished].filter((date) => date !== undefined);
-    const latest = dates.sort((a, b) => b.getTime() - a.getTime())[0];
-    return { book, latest, count: own.length };
+    return { book, date: book.data.read ?? own[0]?.date, count: own.length };
   })
   .sort(
     (a, b) =>
-      (b.latest?.getTime() ?? 0) - (a.latest?.getTime() ?? 0) ||
+      (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0) ||
       a.book.data.title.localeCompare(b.book.data.title),
   );
 ---
@@ -25,9 +23,9 @@ const books = (await getCollection("books"))
   class="not-prose list-none! p-0! mt-6! grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6"
 >
   {
-    books.map(({ book, latest, count }) => (
+    books.map(({ book, date, count }) => (
       <li class="list-none! p-0! m-0!">
-        <BookCover book={book} latest={latest} count={count} />
+        <BookCover book={book} date={date} count={count} />
       </li>
     ))
   }

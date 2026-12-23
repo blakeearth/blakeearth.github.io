@@ -1,18 +1,17 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { hasPage } from "../utils/highlights";
 
 interface Props {
   book: CollectionEntry<"books">;
-  /** When it was finished or last highlighted, whichever is later */
-  latest?: Date;
+  /** When it was read, or last highlighted */
+  date?: Date;
   count: number;
 }
 
-const { book, latest, count } = Astro.props;
+const { book, date, count } = Astro.props;
 const { title, author, coverImage } = book.data;
 
-const month = latest?.toLocaleDateString("en-us", {
+const month = date?.toLocaleDateString("en-us", {
   year: "numeric",
   month: "short",
   timeZone: "UTC",
@@ -20,14 +19,10 @@ const month = latest?.toLocaleDateString("en-us", {
 
 // Leave out the subtitle where space is tight
 const shortTitle = title.split(":")[0].trim();
-
-// Without a page to open, the cover is just a picture
-const Wrapper = hasPage(book.data, count) ? "a" : "div";
-const href = Wrapper === "a" ? `/library/highlights/books/${book.id}` : undefined;
 ---
 
 <figure class="flex flex-col items-center text-center text-xs gap-2 m-0">
-  <Wrapper href={href} class="max-w-full">
+  <a href={`/library/highlights/books/${book.id}`} class="max-w-full">
     {
       coverImage?.medium ? (
         <img
@@ -42,12 +37,12 @@ const href = Wrapper === "a" ? `/library/highlights/books/${book.id}` : undefine
         </div>
       )
     }
-  </Wrapper>
+  </a>
   {
-    (latest || count > 0) && (
+    (date || count > 0) && (
       <figcaption class="text-xs">
-        {latest && (
-          <time class="block" datetime={latest.toISOString().slice(0, 10)}>
+        {date && (
+          <time class="block" datetime={date.toISOString().slice(0, 10)}>
             {month}
           </time>
         )}

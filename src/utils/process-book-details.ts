@@ -10,7 +10,7 @@ interface BookEntry {
     author?: string;
     rating?: string;
     blurb?: string;
-    finished?: string;
+    read?: string;
 }
 
 /** Reads every entry in a folder of src/content, keyed by file name */

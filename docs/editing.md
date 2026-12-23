@@ -58,7 +58,8 @@ Book and web highlights are in one collection. Add either to a card with the
 **Highlight** block, and the highlight will list that card under "Mentioned in"
 once the card is published.
 
-## Books without highlights
+## The bookshelf
 
-Every entry in **Books** shows on the shelf. Fill in **Date finished** to put
-one in order; a book with no date and no highlights goes last.
+Every entry in **Books** shows on the shelf, newest first by **Date read**. If
+that's empty, the date of the book's latest highlight is used. A book with
+neither goes last.

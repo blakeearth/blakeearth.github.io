@@ -78,7 +78,7 @@ const books = defineCollection({
 		}).nullable(),
 		blurb: z.string().optional(),
 		rating: z.string().optional(),
-		finished: optionalDate,
+		read: optionalDate,
 		publishDate: z.string().nullable(),
 		publishers: z.array(z.string()).nullable(),
 		subjects: z.array(z.string()).nullable(),

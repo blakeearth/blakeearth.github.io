@@ -72,7 +72,3 @@ export async function getHighlights(): Promise<Highlight[]> {
         })
         .sort(newestFirst);
 }
-
-/** A book gets its own page once there's something to put on it */
-export const hasPage = (book: { rating?: string; blurb?: string }, highlightCount: number) =>
-    Boolean(highlightCount || book.rating || book.blurb);
