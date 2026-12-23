@@ -39,17 +39,26 @@ This needs **Allow Running Scripts**, in Settings under Apps > Shortcuts > Advan
 To use it: select a passage in Safari, tap the page's Share button (not the one
 in the text menu), then tap Save web highlight.
 
-### Save book highlight (Books)
+### Books
 
-In the shortcut's details, turn on **Show in Share Sheet** and accept **Text**
-only. Then add two actions:
+The share sheet in Books doesn't offer shortcuts. To use one anyway, copy the
+passage first, then run a shortcut with these actions:
 
-1. **URL Encode**, with **Shortcut Input** as its text.
-2. **Open URLs**. In its URL field, type `https://blake.earth/edit/save/#`, then
+1. **Get Clipboard**.
+2. **URL Encode**, with **Clipboard** as its text.
+3. **Open URLs**. In its URL field, type `https://blake.earth/edit/save/#`, then
    tap **URL Encoded Text** in the bar above the keyboard.
 
-To use it: select a passage in Books, tap Share in the text menu, then tap Save
-book highlight. The book is picked for you if its title matches one on the site.
-If not, choose or add it in the form.
+The book is picked for you if the copied text names one on the site. If not,
+choose or add it in the form.
 
-Text shared from other apps opens as a web highlight.
+## Highlights in cards
+
+Book and web highlights are in one collection. Add either to a card with the
+**Highlight** block, and the highlight will list that card under "Mentioned in"
+once the card is published.
+
+## Books without highlights
+
+Every entry in **Books** shows on the shelf. Fill in **Date finished** to put
+one in order; a book with no date and no highlights goes last.

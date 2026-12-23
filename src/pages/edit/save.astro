@@ -1,6 +1,6 @@
 ---
 // The iPhone shortcuts open this page with a passage after the #, and it opens
-// the right form in the editor, filled in. See docs/editing.md.
+// a new highlight in the editor, filled in. See docs/editing.md.
 import { getCollection } from "astro:content";
 
 const books = (await getCollection("books")).map(({ id, data }) => ({
@@ -68,17 +68,12 @@ const books = (await getCollection("books")).map(({ id, data }) => ({
         }
         shared = shared.replace(/\r\n?/g, "\n").trim();
 
-        let collection = "quotes";
         let fields = { text: shared };
         try {
           const { text, title, url, author } = JSON.parse(shared);
           if (text || url) fields = { text, title, url, author };
         } catch {
-          const highlight = fromBooks(shared);
-          if (highlight) {
-            collection = "highlights";
-            fields = highlight;
-          }
+          fields = fromBooks(shared) ?? fields;
         }
 
         const filled = Object.entries(fields).filter(([, value]) => value);
@@ -90,7 +85,7 @@ const books = (await getCollection("books")).map(({ id, data }) => ({
         const query = filled
           .map(([name, value]) => `${name}=${encodeURIComponent(value)}`)
           .join("&");
-        location.replace(`/edit/#/collections/${collection}/new?${query}`);
+        location.replace(`/edit/#/collections/highlights/new?${query}`);
       }
 
       open();

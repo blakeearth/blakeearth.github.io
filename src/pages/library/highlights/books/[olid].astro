@@ -1,28 +1,25 @@
 ---
 import { getCollection } from "astro:content";
 import HighlightGrid from "../../../../components/HighlightGrid.astro";
-import { getHighlights } from "../../../../utils/highlights";
+import { getHighlights, hasPage } from "../../../../utils/highlights";
 import Layout from "../../../../layouts/BlogPost.astro";
 
 export async function getStaticPaths() {
   const highlights = await getHighlights();
   const books = await getCollection("books");
 
-  const booksWithHighlights = [
-    ...new Set(highlights.flatMap((highlight) => highlight.book ?? [])),
-  ];
-
-  return booksWithHighlights.map((olid) => ({
-    params: { olid },
-    props: {
-      book: books.find((b) => b.id === olid)?.data,
-      filteredHighlights: highlights.filter((h) => h.book === olid),
-    },
-  }));
+  return books
+    .map(({ id, data }) => ({
+      params: { olid: id },
+      props: { book: data, filteredHighlights: highlights.filter((h) => h.book === id) },
+    }))
+    .filter(({ props }) => hasPage(props.book, props.filteredHighlights.length));
 }
 
 
 const { filteredHighlights, book } = Astro.props;
+// Few fonts have the half star that ratings are stored with
+const rating = book.rating?.replace("⯨", "½");
 // Ratings are stored as "★★★★⯨", which screen readers can't read as a number
 const stars = [...(book?.rating ?? "")].reduce(
   (total, char) => total + (char === "★" ? 1 : char === "⯨" ? 0.5 : 0),
@@ -47,11 +44,21 @@ const stars = [...(book?.rating ?? "")].reduce(
         {book.rating && (
           <div>
             <h3>Rating</h3>
-            <span role="img" aria-label={`${stars} out of 5 stars`}>{book?.rating}</span>
+            {stars > 0 ? (
+              <span role="img" aria-label={`${stars} out of 5 stars`}>{rating}</span>
+            ) : (
+              <span>{rating}</span>
+            )}
           </div>
         )}
       </div>
     )
   }
-  <HighlightGrid highlights={filteredHighlights} />
+  {
+    filteredHighlights.length > 0 ? (
+      <HighlightGrid highlights={filteredHighlights} />
+    ) : (
+      <p>I didn't highlight anything in this one.</p>
+    )
+  }
 </Layout>

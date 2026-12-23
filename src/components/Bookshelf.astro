@@ -1,15 +1,23 @@
 ---
+import { getCollection } from "astro:content";
 import BookCover from "./BookCover.astro";
 import { getHighlights } from "../utils/highlights";
 
-// Highlights come newest first, so books land in order of their latest one
-const books = new Map<string, { latest: Date; count: number }>();
-for (const { book, date } of await getHighlights()) {
-  if (!book) continue;
-  const entry = books.get(book);
-  if (entry) entry.count++;
-  else books.set(book, { latest: date, count: 1 });
-}
+const highlights = await getHighlights();
+
+// Newest first, by when I finished a book or last highlighted it
+const books = (await getCollection("books"))
+  .map((book) => {
+    const own = highlights.filter((h) => h.book === book.id);
+    const dates = [own[0]?.date, book.data.finished].filter((date) => date !== undefined);
+    const latest = dates.sort((a, b) => b.getTime() - a.getTime())[0];
+    return { book, latest, count: own.length };
+  })
+  .sort(
+    (a, b) =>
+      (b.latest?.getTime() ?? 0) - (a.latest?.getTime() ?? 0) ||
+      a.book.data.title.localeCompare(b.book.data.title),
+  );
 ---
 
 <ul
@@ -17,9 +25,9 @@ for (const { book, date } of await getHighlights()) {
   class="not-prose list-none! p-0! mt-6! grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6"
 >
   {
-    [...books].map(([olid, { latest, count }]) => (
+    books.map(({ book, latest, count }) => (
       <li class="list-none! p-0! m-0!">
-        <BookCover olid={olid} latest={latest} count={count} />
+        <BookCover book={book} latest={latest} count={count} />
       </li>
     ))
   }

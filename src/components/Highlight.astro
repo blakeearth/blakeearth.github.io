@@ -7,9 +7,11 @@ interface Props {
   highlight?: Highlight;
   highlightId?: string;
   searchText?: string;
+  /** On a library page, where links can point to this highlight */
+  inLibrary?: boolean;
 }
 
-const { highlightId, searchText } = Astro.props;
+const { highlightId, searchText, inLibrary = false } = Astro.props;
 
 const highlight =
   Astro.props.highlight ??
@@ -20,9 +22,16 @@ const highlight =
 if (!highlight) {
   throw new Error(`No highlight found for "${searchText ?? highlightId}"`);
 }
+
+// A card doesn't need a link to itself
+const here = Astro.url.pathname.replace(/\/?$/, "/");
+const mentions = highlight.mentions.filter(({ url }) => url !== here);
 ---
 
 <Quote
+  id={inLibrary ? highlight.id : undefined}
+  dateUrl={inLibrary ? undefined : highlight.libraryUrl}
+  mentions={mentions}
   text={highlight.text}
   author={highlight.author}
   sourceTitle={highlight.sourceTitle}

@@ -37,8 +37,8 @@ const dated = {
 // Blocks for card bodies, from the + menu. Each one is a component of the site.
 CMS.registerEditorComponent({
   id: "highlight",
-  label: "Book highlight",
-  icon: "menu_book",
+  label: "Highlight",
+  icon: "format_quote",
   jsx: { name: "Highlight" },
   fields: [
     {
@@ -55,7 +55,7 @@ CMS.registerEditorComponent({
 CMS.registerEditorComponent({
   id: "quote",
   label: "Quote",
-  icon: "format_quote",
+  icon: "chat",
   jsx: { name: "Quote" },
   fields: [
     words("Quote"),
@@ -167,10 +167,14 @@ CMS.init({
       {
         ...dated,
         name: "highlights",
-        label: "Book highlights",
-        label_singular: "Book highlight",
-        icon: "menu_book",
+        label: "Highlights",
+        label_singular: "Highlight",
+        icon: "format_quote",
         folder: "src/content/highlights",
+        view_filters: [
+          { label: "From books", field: "book", pattern: ".+" },
+          { label: "From the web", field: "url", pattern: ".+" },
+        ],
         fields: [
           words("Highlight"),
           {
@@ -180,20 +184,9 @@ CMS.init({
             collection: "books",
             value_field: "{{slug}}",
             display_fields: ["title"],
+            required: false,
+            hint: "For a web page, leave this empty and fill in the next three.",
           },
-          tags,
-          date,
-        ],
-      },
-      {
-        ...dated,
-        name: "quotes",
-        label: "Web highlights",
-        label_singular: "Web highlight",
-        icon: "format_quote",
-        folder: "src/content/quotes",
-        fields: [
-          words("Highlight"),
           { name: "title", label: "Page title", required: false },
           { name: "url", label: "Link", type: "url", required: false },
           { name: "author", label: "Author", required: false },
@@ -233,6 +226,14 @@ CMS.init({
             name: "rating",
             label: "Rating",
             required: false,
+          },
+          {
+            name: "finished",
+            label: "Date finished",
+            widget: "datetime",
+            type: "date",
+            required: false,
+            hint: "Places the book on the shelf, even with no highlights.",
           },
           { name: "blurb", label: "Blurb", widget: "text", required: false },
         ],

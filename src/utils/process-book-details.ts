@@ -9,6 +9,7 @@ interface BookEntry {
     author?: string;
     rating?: string;
     blurb?: string;
+    finished?: string;
 }
 
 /** Reads every entry in a folder of src/content, keyed by file name */
@@ -42,10 +43,11 @@ const emptyDetails = {
 async function processBookDetails() {
     console.log(`Running in ${isDevMode ? 'development' : 'production'} mode`);
 
-    // Only books that have highlights are shown on the site
     const books: Record<string, BookEntry> = Object.fromEntries(await readEntries('books'));
     const highlights = await readEntries('highlights');
-    const bookIds = [...new Set(highlights.map(([, h]) => h.book as string))];
+    const bookIds = [
+        ...new Set([...Object.keys(books), ...highlights.flatMap(([, h]): string[] => h.book || [])]),
+    ];
 
     // Create a new progress bar instance
     const progressBar = new cliProgress.SingleBar(
@@ -122,8 +124,22 @@ async function handleCoverImage(imageUrl: string | undefined, olid: string, size
     }
 }
 
-export async function fetchBookDetails(olid: string, fallbackData?: any) {
+/** Work IDs end in W and have no cover or publisher, so use one of the work's editions */
+async function findEdition(olid: string): Promise<string> {
+    if (!olid.endsWith('W')) return olid;
+    const response = await fetch(`https://openlibrary.org/works/${olid}/editions.json?limit=50`);
+    const { entries = [] } = (await response.json()) as { entries?: any[] };
+    const isEnglish = (e: any) => e.languages?.some((l: any) => l.key === '/languages/eng');
+    const hasCover = (e: any) => e.covers?.some((id: number) => id > 0);
+    const edition =
+        entries.find((e) => isEnglish(e) && hasCover(e)) ?? entries.find(hasCover) ?? entries[0];
+    return edition ? edition.key.replace('/books/', '') : olid;
+}
+
+export async function fetchBookDetails(id: string, fallbackData?: any) {
+    let olid = id;
     try {
+        olid = await findEdition(id);
         const bookResponse = await fetch(`https://openlibrary.org/api/books?bibkeys=OLID:${olid}&format=json&jscmd=data`);
         const bookData = await bookResponse.json();
 

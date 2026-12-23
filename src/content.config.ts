@@ -50,22 +50,12 @@ const siteUpdates = defineCollection({
 	})
 });
 
-// From books
+// Each comes from a book, or from a page with its own title, link and author
 const highlights = defineCollection({
 	loader: entries('highlights'),
 	schema: z.object({
 		text: z.string(),
-		book: z.string(),
-		tags,
-		date,
-	})
-});
-
-// From websites, blog posts and anywhere else that isn't a book
-const quotes = defineCollection({
-	loader: entries('quotes'),
-	schema: z.object({
-		text: z.string(),
+		book: optionalText,
 		title: optionalText,
 		url: optionalText,
 		author: optionalText,
@@ -88,6 +78,7 @@ const books = defineCollection({
 		}).nullable(),
 		blurb: z.string().optional(),
 		rating: z.string().optional(),
+		finished: optionalDate,
 		publishDate: z.string().nullable(),
 		publishers: z.array(z.string()).nullable(),
 		subjects: z.array(z.string()).nullable(),
@@ -119,4 +110,4 @@ const webgardens = defineCollection({
 	})
 });
 
-export const collections = { cards, lyricStatuses, siteUpdates, highlights, quotes, books, buttons, webgardens };
+export const collections = { cards, lyricStatuses, siteUpdates, highlights, books, buttons, webgardens };
