@@ -1,10 +1,12 @@
-# Editing blake.earth from a phone
+# Editing blake.earth
 
 The editor is Sveltia CMS, at `/edit/`. Its setup is in `public/edit/config.js`.
-Each entry is one JSON file in `src/content/`.
+Each entry is one file in `src/content/`.
 
-- On blake.earth it signs in to GitHub and saves to the `sveltia-trial` branch.
+- On blake.earth it signs in to GitHub and saves to `main`, so
+  changes go live in about two minutes.
 - Anywhere else it's in practice mode: entries stay in that browser.
+- Cards marked as drafts stay off the site, but can be read in the public repo.
 
 ## "Save to blake.earth" in the iPhone Share menu
 
@@ -31,7 +33,3 @@ This needs **Allow Running Scripts**, in Settings under Apps > Shortcuts > Advan
 
 To use it: select a passage in Safari, tap the page's Share button (not the one
 in the text menu), then tap Save to blake.earth.
-
-## Bringing over anything added in Tina
-
-Run `npx tsx src/utils/migrate-tina-content.ts`. It only adds what's missing.

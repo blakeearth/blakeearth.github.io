@@ -26,7 +26,7 @@ const cards = defineCollection({
 	loader: glob({ base: './src/content/cards', pattern: '**/*.{md,mdx}' }),
 	schema: z.object({
 		title: z.string(),
-		description: z.string().optional(),
+		description: optionalText,
 		pubDate: z.coerce.date(),
 		draft: z.boolean().optional(),
 	}),

@@ -34,6 +34,68 @@ const dated = {
   },
 };
 
+// Blocks for card bodies, from the + menu. Each one is a component of the site.
+CMS.registerEditorComponent({
+  id: "highlight",
+  label: "Book highlight",
+  icon: "menu_book",
+  jsx: { name: "Highlight" },
+  fields: [
+    {
+      name: "highlightId",
+      label: "Highlight",
+      widget: "relation",
+      collection: "highlights",
+      value_field: "{{slug}}",
+      display_fields: ["text"],
+    },
+  ],
+});
+
+CMS.registerEditorComponent({
+  id: "quote",
+  label: "Quote",
+  icon: "format_quote",
+  jsx: { name: "Quote" },
+  fields: [
+    words("Quote"),
+    { name: "author", label: "Author", required: false },
+    { name: "sourceTitle", label: "Source title", required: false },
+    { name: "sourceUrl", label: "Source link", type: "url", required: false },
+  ],
+});
+
+CMS.registerEditorComponent({
+  id: "youtube",
+  label: "YouTube video",
+  icon: "smart_display",
+  jsx: { name: "YouTube" },
+  fields: [
+    {
+      name: "title",
+      label: "Video title",
+      hint: "Screen readers announce this.",
+    },
+    {
+      name: "id",
+      label: "Video ID",
+      hint: "The part after v= in the video's address, like dQw4w9WgXcQ.",
+    },
+    {
+      name: "start",
+      label: "Start at (seconds)",
+      widget: "number",
+      required: false,
+    },
+    {
+      name: "end",
+      label: "End at (seconds)",
+      widget: "number",
+      required: false,
+    },
+  ],
+});
+
 CMS.init({
   config: {
     load_config_file: false,
@@ -44,13 +106,50 @@ CMS.init({
       : {
           name: "github",
           repo: "blakeearth/blakeearth.github.io",
-          branch: "sveltia-trial",
+          branch: "main",
         },
     media_folder: "public/images",
     public_folder: "/images",
     editor: { preview: false },
     slug: { clean_accents: true, maxlength: 70, timezone: "local" },
     collections: [
+      {
+        name: "cards",
+        label: "Cards",
+        label_singular: "Card",
+        icon: "article",
+        folder: "src/content/cards",
+        extension: "mdx",
+        create: true,
+        media_folder: "/public/images/cards",
+        public_folder: "/images/cards",
+        summary: "{{title}}{{draft | ternary(' (draft)', '')}}",
+        sortable_fields: {
+          fields: ["pubDate", "title"],
+          default: { field: "pubDate", direction: "descending" },
+        },
+        view_filters: [{ label: "Drafts", field: "draft", pattern: true }],
+        fields: [
+          { name: "title", label: "Title" },
+          {
+            name: "draft",
+            label: "Draft",
+            widget: "boolean",
+            default: true,
+            required: false,
+            hint: "Drafts stay off the site, but can be read in the public GitHub repo. Turn this off to publish.",
+          },
+          { name: "body", label: "Body", widget: "richtext" },
+          { name: "description", label: "Description", required: false },
+          {
+            name: "pubDate",
+            label: "Date posted",
+            widget: "datetime",
+            type: "date",
+            default: "{{now}}",
+          },
+        ],
+      },
       {
         ...dated,
         name: "lyrics",
