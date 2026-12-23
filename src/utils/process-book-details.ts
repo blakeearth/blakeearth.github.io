@@ -1,4 +1,5 @@
 import { readdir, readFile, writeFile, mkdir } from 'fs/promises';
+import { existsSync } from 'fs';
 import fetch from 'node-fetch';
 import path from 'path';
 import cliProgress from 'cli-progress';
@@ -22,6 +23,20 @@ async function readEntries(name: string): Promise<[string, any][]> {
             JSON.parse(await readFile(`${dir}/${file}`, 'utf8')),
         ])
     );
+}
+
+/** Open Library drops connections now and then, so try a few times */
+async function fetchReliably(url: string) {
+    for (let attempt = 1; ; attempt++) {
+        try {
+            const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+            if (!response.ok) throw new Error(`${response.status} from ${url}`);
+            return response;
+        } catch (error) {
+            if (attempt === 4) throw error;
+            await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+        }
+    }
 }
 
 // Parse command line arguments
@@ -101,18 +116,20 @@ async function handleCoverImage(imageUrl: string | undefined, olid: string, size
     }
 
     // For production, we'll save to the public directory so Astro copies it to dist
-    try {
-        const response = await fetch(imageUrl);
-        const buffer = await response.arrayBuffer();
-        const extension = path.extname(imageUrl) || '.jpg'; // Default to .jpg if no extension
+    const directory = './public/images/covers';
+    const extension = path.extname(imageUrl) || '.jpg'; // Default to .jpg if no extension
+    const filename = `${olid}-${size}${extension}`;
+    const filePath = `${directory}/${filename}`;
 
-        const directory = './public/images/covers';
+    try {
+        const response = await fetchReliably(imageUrl);
+        if (!response.headers.get('content-type')?.startsWith('image/')) {
+            throw new Error(`Not an image: ${imageUrl}`);
+        }
+        const buffer = await response.arrayBuffer();
 
         // Create directory if it doesn't exist
         await mkdir(directory, { recursive: true });
-
-        const filename = `${olid}-${size}${extension}`;
-        const filePath = `${directory}/${filename}`;
 
         // Save the image
         await writeFile(filePath, Buffer.from(buffer));
@@ -120,14 +137,15 @@ async function handleCoverImage(imageUrl: string | undefined, olid: string, size
         return `/images/covers/${filename}`;
     } catch (error) {
         console.error(`Error downloading cover image for OLID ${olid}:`, error);
-        return null;
+        // An older copy is better than none
+        return existsSync(filePath) ? `/images/covers/${filename}` : null;
     }
 }
 
 /** Work IDs end in W and have no cover or publisher, so use one of the work's editions */
 async function findEdition(olid: string): Promise<string> {
     if (!olid.endsWith('W')) return olid;
-    const response = await fetch(`https://openlibrary.org/works/${olid}/editions.json?limit=50`);
+    const response = await fetchReliably(`https://openlibrary.org/works/${olid}/editions.json?limit=50`);
     const { entries = [] } = (await response.json()) as { entries?: any[] };
     const isEnglish = (e: any) => e.languages?.some((l: any) => l.key === '/languages/eng');
     const hasCover = (e: any) => e.covers?.some((id: number) => id > 0);
@@ -140,7 +158,7 @@ export async function fetchBookDetails(id: string, fallbackData?: any) {
     let olid = id;
     try {
         olid = await findEdition(id);
-        const bookResponse = await fetch(`https://openlibrary.org/api/books?bibkeys=OLID:${olid}&format=json&jscmd=data`);
+        const bookResponse = await fetchReliably(`https://openlibrary.org/api/books?bibkeys=OLID:${olid}&format=json&jscmd=data`);
         const bookData = await bookResponse.json();
 
         const fullKey = `OLID:${olid}`;

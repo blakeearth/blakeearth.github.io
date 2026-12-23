@@ -18,13 +18,16 @@ const month = latest?.toLocaleDateString("en-us", {
   timeZone: "UTC",
 });
 
+// Leave out the subtitle where space is tight
+const shortTitle = title.split(":")[0].trim();
+
 // Without a page to open, the cover is just a picture
 const Wrapper = hasPage(book.data, count) ? "a" : "div";
 const href = Wrapper === "a" ? `/library/highlights/books/${book.id}` : undefined;
 ---
 
 <figure class="flex flex-col items-center text-center text-xs gap-2 m-0">
-  <Wrapper href={href}>
+  <Wrapper href={href} class="max-w-full">
     {
       coverImage?.medium ? (
         <img
@@ -33,7 +36,10 @@ const href = Wrapper === "a" ? `/library/highlights/books/${book.id}` : undefine
           alt={`Cover of ${title} by ${author}`}
         />
       ) : (
-        `${title} by ${author}`
+        <div class="placeholder" role="img" aria-label={`${title} by ${author}`}>
+          <span class="title">{shortTitle}</span>
+          <span>{author}</span>
+        </div>
       )
     }
   </Wrapper>
@@ -50,3 +56,40 @@ const href = Wrapper === "a" ? `/library/highlights/books/${book.id}` : undefine
     )
   }
 </figure>
+
+<style>
+  /* Stands in for a missing cover, at the size and shape of a typical one */
+  .placeholder {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    container-type: inline-size;
+    width: 11.25rem;
+    max-width: 100%;
+    /* Matches the space above cover images */
+    margin-top: 1rem;
+    aspect-ratio: 2 / 3;
+    padding: 0.75rem 0.5rem;
+    border: 0.2vh solid var(--border);
+    color: var(--text);
+    overflow: hidden;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+
+  .placeholder span {
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .placeholder .title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+    overflow: hidden;
+    font-family: "Abril Fatface", Georgia, "Times New Roman", Times, serif;
+    font-size: clamp(0.75rem, 16cqw, 1.25rem);
+  }
+</style>
