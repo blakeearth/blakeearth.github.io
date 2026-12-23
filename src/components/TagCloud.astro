@@ -1,38 +1,39 @@
 ---
-import Tag from "./Tag.astro";
+import TagList from "./TagList.astro";
 import { getHighlights } from "../utils/highlights";
 
-const highlights = await getHighlights();
+// Tags with at least this many highlights show without opening the full list
+const FEATURED_MINIMUM = 10;
 
-interface TagCount {
-  tag: string;
-  count: number;
+const counts = new Map<string, number>();
+for (const { tags } of await getHighlights()) {
+  for (const tag of tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
 }
 
-const tagDictionary: Record<string, number> = {};
-
-highlights.forEach((highlight) => {
-  highlight.tags.forEach((tag: string) => {
-    if (!tagDictionary[tag]) {
-      tagDictionary[tag] = 0;
-    }
-    tagDictionary[tag]++;
-  });
-});
-
-const tagArray: TagCount[] = Object.entries(tagDictionary)
-  .map(([tag, count]) => ({ tag, count }))
-  .sort((a, b) => b.count - a.count);
+const alphabetical = [...counts].sort(([a], [b]) => a.localeCompare(b));
+const featured = alphabetical
+  .filter(([, count]) => count >= FEATURED_MINIMUM)
+  .sort(([, a], [, b]) => b - a);
 ---
 
-<div class="flex flex-wrap gap-2">
-  {
-    tagArray.map((tag) => (
-      <div class="flex items-center">
-        <Tag emoji="#" href={"/library/highlights/tags/" + tag.tag}>
-          {tag.tag} ({tag.count})
-        </Tag>
-      </div>
-    ))
+<TagList label="Most used tags" tags={featured} />
+
+<details>
+  <summary class="all-tags">All {alphabetical.length} tags, A to Z</summary>
+  <TagList label="All tags, A to Z" tags={alphabetical} />
+</details>
+
+<style>
+  .all-tags {
+    width: fit-content;
+    margin-bottom: 0.5rem;
+    padding: 0.5rem 0.25rem 0.5rem 0;
+    font-size: large;
+    color: var(--link);
+    cursor: pointer;
   }
-</div>
+
+  .all-tags:hover {
+    text-decoration: underline;
+  }
+</style>

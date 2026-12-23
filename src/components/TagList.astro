@@ -1,0 +1,22 @@
+---
+import Tag from "./Tag.astro";
+
+interface Props {
+  label: string;
+  tags: [tag: string, count: number][];
+}
+
+const { label, tags } = Astro.props;
+---
+
+<ul role="list" aria-label={label} class="list-none! p-0! flex flex-wrap gap-2">
+  {
+    tags.map(([tag, count]) => (
+      <li class="list-none! p-0! m-0! flex items-center">
+        <Tag emoji="#" href={"/library/highlights/tags/" + tag}>
+          {tag} ({count})
+        </Tag>
+      </li>
+    ))
+  }
+</ul>
