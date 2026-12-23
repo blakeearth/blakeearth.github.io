@@ -52,7 +52,7 @@
       <!-- First circle and triangle pair - diagonal offset -->
       <g transform="translate(55, 55)">
         <circle cx="0" cy="0" r="40" fill="#3085b7"/>
-        <circle cx="0" cy="0" r="30" fill="#f0e6d0" class="inner-circle"/>
+        <circle cx="0" cy="0" r="30" fill="#fdfaf3" class="inner-circle"/>
       </g>
       <g transform="translate(155, 155)">
         <path d="M 0,-34.6 L 30,17.3 L -30,17.3 Z" fill="#d95d3f"/>
@@ -62,7 +62,7 @@
       <!-- Top wrap (from bottom) -->
       <g transform="translate(55, -155)">
         <circle cx="0" cy="0" r="40" fill="#3085b7"/>
-        <circle cx="0" cy="0" r="30" fill="#f0e6d0" class="inner-circle"/>
+        <circle cx="0" cy="0" r="30" fill="#fdfaf3" class="inner-circle"/>
       </g>
       <g transform="translate(155, -55)">
         <path d="M 0,-34.6 L 30,17.3 L -30,17.3 Z" fill="#d95d3f"/>
@@ -71,7 +71,7 @@
       <!-- Bottom wrap (from top) -->
       <g transform="translate(55, 265)">
         <circle cx="0" cy="0" r="40" fill="#3085b7"/>
-        <circle cx="0" cy="0" r="30" fill="#f0e6d0" class="inner-circle"/>
+        <circle cx="0" cy="0" r="30" fill="#fdfaf3" class="inner-circle"/>
       </g>
       <g transform="translate(155, 365)">
         <path d="M 0,-34.6 L 30,17.3 L -30,17.3 Z" fill="#d95d3f"/>
@@ -80,7 +80,7 @@
       <!-- Side wraps for horizontal tiling -->
       <g transform="translate(-155, 55)">
         <circle cx="0" cy="0" r="40" fill="#3085b7"/>
-        <circle cx="0" cy="0" r="30" fill="#f0e6d0" class="inner-circle"/>
+        <circle cx="0" cy="0" r="30" fill="#fdfaf3" class="inner-circle"/>
       </g>
       <g transform="translate(-55, 155)">
         <path d="M 0,-34.6 L 30,17.3 L -30,17.3 Z" fill="#d95d3f"/>
@@ -88,7 +88,7 @@
 
       <g transform="translate(265, 55)">
         <circle cx="0" cy="0" r="40" fill="#3085b7"/>
-        <circle cx="0" cy="0" r="30" fill="#f0e6d0" class="inner-circle"/>
+        <circle cx="0" cy="0" r="30" fill="#fdfaf3" class="inner-circle"/>
       </g>
       <g transform="translate(365, 155)">
         <path d="M 0,-34.6 L 30,17.3 L -30,17.3 Z" fill="#d95d3f"/>
@@ -97,7 +97,7 @@
   </defs>
 
   <!-- Background -->
-  <rect width="800" height="400" fill="#f0e6d0"/>
+  <rect width="800" height="400" fill="#fdfaf3"/>
 
   <!-- Animated pattern - create multiple layers for seamless loop -->
   <g class="pattern-group">

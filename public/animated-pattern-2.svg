@@ -79,7 +79,7 @@
   </defs>
 
   <!-- Background -->
-  <rect width="800" height="400" fill="#f0e6d0"/>
+  <rect width="800" height="400" fill="#fdfaf3"/>
 
   <!-- Animated pattern - create multiple layers for seamless loop -->
   <g class="pattern-group">
