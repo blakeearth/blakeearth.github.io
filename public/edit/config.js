@@ -21,6 +21,37 @@ const tags = {
 
 const words = (label) => ({ name: "text", label, widget: "text" });
 
+// Highlight, quote and video blocks only work in cards
+const pageText = (options) => ({
+  name: "body",
+  label: "Body",
+  widget: "richtext",
+  editor_components: ["code-block", "image"],
+  ...options,
+});
+
+const page = (name, label, fields) => ({
+  name,
+  label,
+  file: `src/content/pages/${name}.md`,
+  fields: [
+    { name: "title", label: "Title" },
+    ...fields,
+    {
+      name: "pattern",
+      label: "Banner pattern",
+      widget: "select",
+      options: [
+        { label: "Semicircles", value: "semicircles" },
+        { label: "Hexagons and squares", value: "hexagons" },
+        { label: "Triangles and circles", value: "triangles" },
+      ],
+      required: false,
+      hint: "If empty, one is picked from the title.",
+    },
+  ],
+});
+
 const dated = {
   extension: "json",
   format: "json",
@@ -156,19 +187,29 @@ CMS.init({
         label: "Pages",
         label_singular: "Page",
         icon: "description",
-        folder: "src/content/pages",
-        extension: "md",
-        create: false,
-        delete: false,
-        fields: [
-          { name: "title", label: "Title" },
-          {
-            name: "body",
-            label: "Body",
-            widget: "richtext",
-            // The other blocks only work in cards
-            editor_components: ["code-block", "image"],
-          },
+        files: [
+          page("home", "Home", [pageText()]),
+          page("cards", "Cards", [
+            pageText({
+              label: "Intro",
+              required: false,
+              hint: "Shows above the list of cards.",
+            }),
+          ]),
+          page("library", "Library", [
+            pageText({ label: "Intro", required: false }),
+            {
+              name: "shelfNote",
+              label: "Above the bookshelf",
+              required: false,
+            },
+            pageText({
+              name: "closing",
+              label: "Below the tags",
+              required: false,
+            }),
+          ]),
+          page("ai-policy", "AI policy", [pageText()]),
         ],
       },
       {

@@ -32,9 +32,23 @@ const cards = defineCollection({
 	}),
 });
 
+const PATTERNS = {
+	semicircles: 'animated-pattern.svg',
+	hexagons: 'animated-pattern-2.svg',
+	triangles: 'animated-pattern-3.svg',
+};
+
 const pages = defineCollection({
 	loader: glob({ base: './src/content/pages', pattern: '*.md' }),
-	schema: z.object({ title: z.string() }),
+	schema: z.object({
+		title: z.string(),
+		// Without one, the banner picks a pattern from the title
+		pattern: z.preprocess((value) => value || undefined, z.enum(['semicircles', 'hexagons', 'triangles']).optional())
+			.transform((name) => name && PATTERNS[name]),
+		// Library only
+		shelfNote: optionalText,
+		closing: optionalText,
+	}),
 });
 
 const lyricStatuses = defineCollection({

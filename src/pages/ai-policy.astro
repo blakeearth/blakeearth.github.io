@@ -6,6 +6,6 @@ const page = (await getEntry("pages", "ai-policy"))!;
 const { Content } = await render(page);
 ---
 
-<Layout title={page.data.title}>
+<Layout title={page.data.title} pattern={page.data.pattern}>
   <Content />
 </Layout>

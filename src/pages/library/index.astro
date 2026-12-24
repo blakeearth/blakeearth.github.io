@@ -1,0 +1,27 @@
+---
+import { getEntry, render } from "astro:content";
+import Bookshelf from "../../components/Bookshelf.astro";
+import Markdown from "../../components/Markdown.astro";
+import TagCloud from "../../components/TagCloud.astro";
+import WebHighlights from "../../components/WebHighlights.astro";
+import Layout from "../../layouts/BlogPost.astro";
+
+const page = (await getEntry("pages", "library"))!;
+const { Content } = await render(page);
+const { title, pattern, shelfNote, closing } = page.data;
+---
+
+<Layout title={title} pattern={pattern}>
+  <Content />
+  <br />
+  <h2 id="bookshelf">Bookshelf</h2>
+  {shelfNote && <p>{shelfNote}</p>}
+  <Bookshelf />
+
+  <WebHighlights />
+
+  <h2 id="tags">Tags</h2>
+  <TagCloud />
+
+  {closing && <Markdown text={closing} />}
+</Layout>

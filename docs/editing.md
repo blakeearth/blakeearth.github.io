@@ -10,7 +10,9 @@ Each entry is one file in `src/content/`.
 
 ## Pages
 
-**Pages** holds the AI policy, linked in the footer. Saving it updates the live page.
+**Pages** holds the words on the home, cards, library and AI policy pages, and
+each one's banner pattern. The bookshelf, web highlights, tags and list of cards
+fill themselves in. A new page needs a route in `src/pages` first.
 
 ## Saving highlights from the iPhone Share menu
 

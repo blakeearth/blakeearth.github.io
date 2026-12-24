@@ -1,14 +1,17 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, getEntry, render } from "astro:content";
 import FormattedDate from "../../components/FormattedDate.astro";
 import Layout from "../../layouts/BlogPost.astro";
 
+const page = (await getEntry("pages", "cards"))!;
+const { Content } = await render(page);
 const posts = (
   await getCollection("cards", ({ data }) => data.draft !== true)
 ).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 
-<Layout title="All Cards" pattern="animated-pattern-3.svg">
+<Layout title={page.data.title} pattern={page.data.pattern}>
+  <Content />
   <ul class="cards grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
     {
       posts.map((post) => (

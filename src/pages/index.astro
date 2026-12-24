@@ -1,0 +1,11 @@
+---
+import { getEntry, render } from "astro:content";
+import Layout from "../layouts/BlogPost.astro";
+
+const page = (await getEntry("pages", "home"))!;
+const { Content } = await render(page);
+---
+
+<Layout title={page.data.title} pattern={page.data.pattern}>
+  <Content />
+</Layout>

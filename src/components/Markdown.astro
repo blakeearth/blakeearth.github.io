@@ -1,0 +1,13 @@
+---
+// Renders Markdown from a field other than an entry's body
+import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+
+interface Props {
+  text: string;
+}
+
+const processor = await createMarkdownProcessor();
+const { code } = await processor.render(Astro.props.text);
+---
+
+<Fragment set:html={code} />
