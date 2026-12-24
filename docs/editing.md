@@ -8,6 +8,10 @@ Each entry is one file in `src/content/`.
 - Anywhere else it's in practice mode: entries stay in that browser.
 - Cards marked as drafts stay off the site, but can be read in the public repo.
 
+## Pages
+
+**Pages** holds the AI policy, linked in the footer. Saving it updates the live page.
+
 ## Saving highlights from the iPhone Share menu
 
 There are two shortcuts, made in the Shortcuts app. Both end by opening

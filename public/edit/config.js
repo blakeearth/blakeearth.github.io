@@ -151,6 +151,27 @@ CMS.init({
         ],
       },
       {
+        // Each page here also needs a route in src/pages
+        name: "pages",
+        label: "Pages",
+        label_singular: "Page",
+        icon: "description",
+        folder: "src/content/pages",
+        extension: "md",
+        create: false,
+        delete: false,
+        fields: [
+          { name: "title", label: "Title" },
+          {
+            name: "body",
+            label: "Body",
+            widget: "richtext",
+            // The other blocks only work in cards
+            editor_components: ["code-block", "image"],
+          },
+        ],
+      },
+      {
         ...dated,
         name: "lyrics",
         label: "Lyrics",

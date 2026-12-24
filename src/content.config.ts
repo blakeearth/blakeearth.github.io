@@ -32,6 +32,11 @@ const cards = defineCollection({
 	}),
 });
 
+const pages = defineCollection({
+	loader: glob({ base: './src/content/pages', pattern: '*.md' }),
+	schema: z.object({ title: z.string() }),
+});
+
 const lyricStatuses = defineCollection({
 	loader: entries('lyrics'),
 	schema: z.object({
@@ -110,4 +115,4 @@ const webgardens = defineCollection({
 	})
 });
 
-export const collections = { cards, lyricStatuses, siteUpdates, highlights, books, buttons, webgardens };
+export const collections = { cards, pages, lyricStatuses, siteUpdates, highlights, books, buttons, webgardens };
