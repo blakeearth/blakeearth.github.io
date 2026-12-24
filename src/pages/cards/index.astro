@@ -8,7 +8,7 @@ const posts = (
 ).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 
-<Layout title="All Cards">
+<Layout title="All Cards" pattern="animated-pattern-3.svg">
   <ul class="cards grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
     {
       posts.map((post) => (

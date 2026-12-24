@@ -8,7 +8,7 @@ import Footer from "../components/Footer.astro";
 import FormattedDate from "../components/FormattedDate.astro";
 import AnimatedHeader from "../components/AnimatedHeader.astro";
 
-const { title, description, pubDate, overflowHidden, targetParent } =
+const { title, description, pubDate, overflowHidden, targetParent, pattern } =
   Astro.props;
 ---
 
@@ -30,7 +30,7 @@ const { title, description, pubDate, overflowHidden, targetParent } =
       <Header targetParent={targetParent} />
       <div class="layout">
         <main id="main" tabindex="-1" class="glass-panel flex flex-col gap-2">
-          <AnimatedHeader title={title} />
+          <AnimatedHeader title={title} pattern={pattern} />
           {description && <span class="italic">{description}</span>}
           {pubDate && <FormattedDate date={pubDate} />}
           <article><slot /></article>
