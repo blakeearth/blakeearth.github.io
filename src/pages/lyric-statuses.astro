@@ -28,7 +28,7 @@ const lyricStatuses = (await getCollection("lyricStatuses"))
                   date={lyric.date}
                   attribution={lyric.attribution}
                 >
-                  <span class="font-size-sm">{lyric.text}</span>
+                  <span class="font-size-sm whitespace-pre-line">{lyric.text}</span>
                 </Status>
               ))
             }
