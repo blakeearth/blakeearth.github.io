@@ -19,6 +19,9 @@ const month = date?.toLocaleDateString("en-us", {
 
 // Leave out the subtitle where space is tight
 const shortTitle = title.split(":")[0].trim();
+// Shrink the title when its longest word wouldn't fit on one line
+const longestWord = Math.max(...shortTitle.split(/[\s-]+/).map((w) => w.length));
+const titleSize = Math.min(16, Math.floor(175 / longestWord));
 ---
 
 <figure class="flex flex-col items-center text-center text-xs gap-2 m-0">
@@ -32,7 +35,7 @@ const shortTitle = title.split(":")[0].trim();
         />
       ) : (
         <div class="placeholder" role="img" aria-label={`${title} by ${author}`}>
-          <span class="title">{shortTitle}</span>
+          <span class="title" style={`--title-size: ${titleSize}cqw`}>{shortTitle}</span>
           <span>{author}</span>
         </div>
       )
@@ -85,6 +88,6 @@ const shortTitle = title.split(":")[0].trim();
     line-clamp: 5;
     overflow: hidden;
     font-family: "Abril Fatface", Georgia, "Times New Roman", Times, serif;
-    font-size: clamp(0.75rem, 16cqw, 1.25rem);
+    font-size: clamp(0.6rem, var(--title-size), 1.25rem);
   }
 </style>
