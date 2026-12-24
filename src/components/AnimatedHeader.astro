@@ -1,5 +1,6 @@
 ---
 import MotionToggle from "./MotionToggle.astro";
+import { titleSize } from "../utils/title-size";
 
 interface Props {
   title: string;
@@ -45,12 +46,10 @@ const stringToIndex = (str: string, arrayLength: number) => {
 };
 
 const selectedPattern = pattern || patterns[stringToIndex(title, patterns.length)];
-const headerId = `header-${Math.random().toString(36).substr(2, 9)}`;
-
 ---
 
 {title && (
-  <div id={headerId} class="animated-header" style={`height: ${height}; margin-bottom: ${marginBottom}; ${border ? '' : 'border: none;'}`}>
+  <div class="animated-header" style={`height: ${height}; margin-bottom: ${marginBottom}; ${border ? '' : 'border: none;'}`}>
     <object
       data={`/${selectedPattern}`}
       type="image/svg+xml"
@@ -60,7 +59,7 @@ const headerId = `header-${Math.random().toString(36).substr(2, 9)}`;
     >
       <img src={`/${selectedPattern}`} alt="" />
     </object>
-    <h1 class="header-title">
+    <h1 class="header-title" style={`font-size: ${titleSize(title)}`}>
       {href ? <a href={href} target="_blank">{title}</a> : title}
     </h1>
     <MotionToggle />
@@ -73,6 +72,8 @@ const headerId = `header-${Math.random().toString(36).substr(2, 9)}`;
     width: 100%;
     overflow: hidden;
     border: 0.2vh solid var(--border);
+    /* Lets the title size itself from the banner */
+    container-type: size;
   }
 
   .pattern-svg {
@@ -92,9 +93,16 @@ const headerId = `header-${Math.random().toString(36).substr(2, 9)}`;
     text-align: center;
     margin: 0;
     z-index: 10;
-    max-width: 90%;
+    --box-width: 50cqw;
+    --box-height: 35cqh;
+    /* What's left inside the padding and border */
+    --title-width: (var(--box-width) - 2.25rem);
+    --title-height: (var(--box-height) - 1.25rem);
+    width: max-content;
+    max-width: var(--box-width);
     line-height: 1.2;
     white-space: pre-line;
+    text-wrap: balance;
     background: #fdfaf3;
     padding: 0.5rem 1rem;
     border: 0.2vh solid black;
@@ -113,46 +121,23 @@ const headerId = `header-${Math.random().toString(36).substr(2, 9)}`;
     outline-color: #156e3d;
   }
 
+  /* Small banners need more of their space for the title */
+  @container (max-width: 25rem) {
+    .header-title {
+      --box-width: 85cqw;
+      --box-height: 44cqh;
+    }
+  }
+
+  @container (max-height: 12.5rem) {
+    .header-title {
+      --box-height: 44cqh;
+    }
+  }
+
   @media (max-width: 768px) {
     .animated-header {
       height: var(--mobileHeight) !important;
     }
   }
 </style>
-
-<script define:vars={{ headerId }}>
-  const resizeText = () => {
-    const container = document.getElementById(headerId);
-    const textEl = container?.querySelector('.header-title');
-
-    if (!container || !textEl) return;
-
-    const containerWidth = container.offsetWidth;
-    const containerHeight = container.offsetHeight;
-
-    // Get padding and border values
-    const computedStyle = window.getComputedStyle(textEl);
-    const paddingTop = parseFloat(computedStyle.paddingTop);
-    const paddingBottom = parseFloat(computedStyle.paddingBottom);
-    const borderTop = parseFloat(computedStyle.borderTopWidth);
-    const borderBottom = parseFloat(computedStyle.borderBottomWidth);
-    const verticalExtra = paddingTop + paddingBottom + borderTop + borderBottom;
-
-    // Start with a larger font size
-    let fontSize = containerWidth * 0.15;
-    textEl.style.fontSize = fontSize + 'px';
-
-    // Max height should account for the box chrome
-    const maxHeight = containerHeight * 0.4;
-
-    // Use scrollHeight to measure just the content, then add padding/border
-    while ((textEl.scrollHeight + verticalExtra) > maxHeight && fontSize > 20) {
-      fontSize -= 2;
-      textEl.style.fontSize = fontSize + 'px';
-    }
-  };
-
-  window.addEventListener('resize', resizeText);
-  window.addEventListener('load', resizeText);
-  resizeText();
-</script>

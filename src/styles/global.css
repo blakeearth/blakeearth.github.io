@@ -2,7 +2,8 @@
 
 @font-face {
     font-family: 'Abril Fatface';
-    src: url('/fonts/AbrilFatface-Regular.ttf') format('truetype');
+    src: url('/fonts/AbrilFatface-Regular.woff2') format('woff2'),
+        url('/fonts/AbrilFatface-Regular.ttf') format('truetype');
     font-weight: normal;
     font-style: normal;
     font-display: block;
