@@ -42,7 +42,7 @@ const source =
     : sourceUrl);
 ---
 
-<blockquote id={id} class="flex flex-col w-full border-l-1 py-4 pl-4">
+<blockquote id={id} class="@container flex flex-col w-full border-l-1 py-4 pl-4">
   <div class="flex gap-4 justify-start h-full">
     <div class="w-full flex flex-col justify-start gap-2">
       <span class="text-xl lg:text-2xl">“{text}”</span>
@@ -84,8 +84,9 @@ const source =
       </div>
     </div>
     {
+      /* Shown when the quote itself has room, since the sidebar can narrow it */
       coverImageUrl && (
-        <a href={coverImageLinkUrl || sourceUrl} class="hidden md:block shrink-0">
+        <a href={coverImageLinkUrl || sourceUrl} class="hidden @lg:block shrink-0">
           <img
             src={coverImageUrl}
             alt={coverImageAlt}
