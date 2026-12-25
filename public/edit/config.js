@@ -298,6 +298,7 @@ CMS.init({
             hint: "Sets its place on the shelf. If empty, the date of its latest highlight is used.",
           },
           { name: "blurb", label: "Blurb", widget: "text", required: false },
+          { name: "review", label: "Review", widget: "text", required: false },
         ],
       },
       {

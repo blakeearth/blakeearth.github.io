@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import BookCover from "./BookCover.astro";
 import { getHighlights } from "../utils/highlights";
+import { readRating } from "../utils/rating";
 
 const highlights = await getHighlights();
 
@@ -16,6 +17,12 @@ const books = (await getCollection("books"))
       (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0) ||
       a.book.data.title.localeCompare(b.book.data.title),
   );
+
+// Only books with something to read get a cover to click. The rest are listed below
+const hasMore = ({ book, count }: (typeof books)[number]) =>
+  count > 0 || !!book.data.review || !!book.data.blurb;
+const shelf = books.filter(hasMore);
+const others = books.filter((entry) => !hasMore(entry));
 ---
 
 <ul
@@ -23,10 +30,90 @@ const books = (await getCollection("books"))
   class="not-prose list-none! p-0! mt-6! grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 md:gap-6"
 >
   {
-    books.map(({ book, date, count }) => (
+    shelf.map(({ book, date, count }) => (
       <li class="list-none! p-0! m-0!">
         <BookCover book={book} date={date} count={count} />
       </li>
     ))
   }
 </ul>
+
+{
+  others.length > 0 && (
+    <details class="mt-6">
+      <summary class="others">
+        {others.length} more {others.length === 1 ? "book" : "books"} without highlights or a review
+      </summary>
+      <ul role="list" class="others-list not-prose list-none! p-0! m-0!">
+        {others.map(({ book, date }) => {
+          const { text, stars } = readRating(book.data.rating);
+          return (
+            <li class="list-none! p-0! m-0! flex gap-4 items-start">
+              {/* The title is right beside it, so the cover needs no description */}
+              {book.data.coverImage?.medium ? (
+                <img class="cover" src={book.data.coverImage.medium} alt="" loading="lazy" />
+              ) : (
+                <div class="cover blank" aria-hidden="true">{book.data.title.split(":")[0]}</div>
+              )}
+              <div class="min-w-0">
+                <span class="block italic leading-snug">{book.data.title}</span>
+                <span class="block text-sm">{book.data.author}</span>
+                {stars > 0 && (
+                  <span class="block text-sm" role="img" aria-label={`${stars} out of 5 stars`}>
+                    {text}
+                  </span>
+                )}
+                {date && (
+                  <time class="block text-sm" datetime={date.toISOString().slice(0, 10)}>
+                    {date.toLocaleDateString("en-us", { year: "numeric", month: "short", timeZone: "UTC" })}
+                  </time>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  )
+}
+
+<style>
+  /* Two columns only where there's room for whole titles */
+  .others-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem 1.5rem;
+  }
+
+  .cover {
+    flex: none;
+    width: 4rem;
+    height: auto;
+    margin: 0;
+  }
+
+  .blank {
+    aspect-ratio: 2 / 3;
+    padding: 0.25rem;
+    border: 0.2vh solid var(--border);
+    overflow: hidden;
+    font-family: "Abril Fatface", Georgia, "Times New Roman", Times, serif;
+    font-size: 0.6rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  /* Matches the list of all tags */
+  .others {
+    width: fit-content;
+    margin-bottom: 0.5rem;
+    padding: 0.5rem 0.25rem 0.5rem 0;
+    font-size: large;
+    color: var(--link);
+    cursor: pointer;
+  }
+
+  .others:hover {
+    text-decoration: underline;
+  }
+</style>

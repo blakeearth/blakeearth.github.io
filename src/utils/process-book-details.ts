@@ -10,6 +10,7 @@ interface BookEntry {
     author?: string;
     rating?: string;
     blurb?: string;
+    review?: string;
     read?: string;
 }
 
@@ -76,7 +77,7 @@ async function processBookDetails() {
     // Fetch details for each unique OLID
     const bookDetailsMap: Record<string, object> = {};
 
-    for (const id of bookIds) {
+    async function processBook(id: string) {
         try {
             // Leave out empty fields so they don't replace what OpenLibrary knows
             const book = Object.fromEntries(
@@ -95,14 +96,29 @@ async function processBookDetails() {
         progressBar.increment();
     }
 
+    // A few at a time, so a long shelf doesn't hold up the build
+    const queue = [...bookIds];
+    await Promise.all(
+        Array.from({ length: 4 }, async () => {
+            for (let id = queue.shift(); id; id = queue.shift()) await processBook(id);
+        })
+    );
+
     // Stop the progress bar
     progressBar.stop();
 
     // Write book details to a JSON file
     await writeFile(
         'src/data/books.json',
-        JSON.stringify(bookDetailsMap, null, 2)
+        // In the same order every time, whichever finished first
+        JSON.stringify(Object.fromEntries(bookIds.map((id) => [id, bookDetailsMap[id]])), null, 2)
     );
+}
+
+/** The copy of a cover saved by an earlier build, if there is one */
+function savedCover(olid: string, size: string): string | null {
+    const file = `/images/covers/${olid}-${size}.jpg`;
+    return existsSync(`./public${file}`) ? file : null;
 }
 
 async function handleCoverImage(imageUrl: string | undefined, olid: string, size: string): Promise<string | null> {
@@ -195,9 +211,9 @@ export async function fetchBookDetails(id: string, fallbackData?: any) {
                 subtitle: fallbackData.subtitle || '',
                 author: fallbackData.author || 'Unknown Author',
                 coverImage: {
-                    small: await handleCoverImage(fallbackData.coverImage?.small, olid, 'small'),
-                    medium: await handleCoverImage(fallbackData.coverImage?.medium, olid, 'medium'),
-                    large: await handleCoverImage(fallbackData.coverImage?.large, olid, 'large')
+                    small: savedCover(olid, 'small'),
+                    medium: savedCover(olid, 'medium'),
+                    large: savedCover(olid, 'large')
                 },
                 publishDate: fallbackData.publishDate || null,
                 publishers: fallbackData.publishers || [],

@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import HighlightGrid from "../../../../components/HighlightGrid.astro";
 import { getHighlights } from "../../../../utils/highlights";
+import { readRating } from "../../../../utils/rating";
 import Layout from "../../../../layouts/BlogPost.astro";
 
 export async function getStaticPaths() {
@@ -16,13 +17,7 @@ export async function getStaticPaths() {
 
 
 const { filteredHighlights, book } = Astro.props;
-// Few fonts have the half star that ratings are stored with
-const rating = book.rating?.replace("⯨", "½");
-// Ratings are stored as "★★★★⯨", which screen readers can't read as a number
-const stars = [...(book?.rating ?? "")].reduce(
-  (total, char) => total + (char === "★" ? 1 : char === "⯨" ? 0.5 : 0),
-  0,
-);
+const { text: rating, stars } = readRating(book.rating);
 ---
 
 <Layout title=`Highlights`>
@@ -31,7 +26,7 @@ const stars = [...(book?.rating ?? "")].reduce(
     <span>By {book?.author}</span>
   </div>
   {
-    (book.blurb || book.rating) && (
+    (book.blurb || book.rating || book.review) && (
       <div class="border my-6 p-4 flex flex-col gap-2">
         {book.blurb && (
           <div>
@@ -47,6 +42,13 @@ const stars = [...(book?.rating ?? "")].reduce(
             ) : (
               <span>{rating}</span>
             )}
+          </div>
+        )}
+        {book.review && (
+          <div>
+            <h3>Review</h3>
+            {/* Keeps the line breaks */}
+            <div class="whitespace-pre-line">{book.review}</div>
           </div>
         )}
       </div>

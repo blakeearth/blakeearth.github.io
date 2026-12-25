@@ -96,6 +96,7 @@ const books = defineCollection({
 			large: z.string().nullable()
 		}).nullable(),
 		blurb: z.string().optional(),
+		review: z.string().optional(),
 		rating: z.string().optional(),
 		read: optionalDate,
 		publishDate: z.string().nullable(),

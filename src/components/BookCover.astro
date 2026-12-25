@@ -68,7 +68,7 @@ const titleSize = Math.min(16, Math.floor(175 / longestWord));
     /* Matches the space above cover images */
     margin-top: 1rem;
     aspect-ratio: 2 / 3;
-    padding: 0.75rem 0.5rem;
+    padding: min(0.75rem, 7%) min(0.5rem, 5%);
     border: 0.2vh solid var(--border);
     color: var(--text);
     overflow: hidden;
@@ -77,7 +77,8 @@ const titleSize = Math.min(16, Math.floor(175 / longestWord));
   }
 
   .placeholder span {
-    font-size: 0.75rem;
+    /* Shrinks with the cover, so names still fit at the smallest sizes */
+    font-size: min(0.75rem, 13cqw);
     line-height: 1.25;
   }
 
@@ -88,6 +89,6 @@ const titleSize = Math.min(16, Math.floor(175 / longestWord));
     line-clamp: 5;
     overflow: hidden;
     font-family: "Abril Fatface", Georgia, "Times New Roman", Times, serif;
-    font-size: clamp(0.6rem, var(--title-size), 1.25rem);
+    font-size: min(var(--title-size), 1.25rem);
   }
 </style>
