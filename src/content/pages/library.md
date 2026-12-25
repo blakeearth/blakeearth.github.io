@@ -1,7 +1,7 @@
 ---
 title: Library
 pattern: hexagons
-shelfNote: Books are sorted by when I read them. Select one to see what I highlighted.
+shelfNote: Books are sorted by read date. Select one to view reviews and what I highlighted. I don't make highlights in every book (for example, sometimes I listen on audiobook and don't write anything down), so you can also scroll down to see those.
 closing: "You can also check out a [massive list of all highlights](/library/highlights) and start from there. I'm working through a bunch of my older highlights and importing and tagging them. I often link to these highlights from [cards](/cards)."
 ---
 
